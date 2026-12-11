@@ -1,9 +1,5 @@
 # LG iPBL — 쾌적지속감 분석 · 시뮬레이션 패키지
 
-2차 중간발표에 쓰인 모든 수치를 재현하는 코드와 결과입니다.
-변경 이력과 발표 수치 정정 사항은 [CHANGES.md](CHANGES.md) 를 보세요.
-고려대 인공지능학과 Cognitive Systems Lab · 박유나 · 2026-12
-
 ---
 
 ## 빠른 시작
@@ -20,17 +16,17 @@ pip install -r requirements.txt
 
 | 항목 | 크기 | 비고 |
 |---|---|---|
-| **df_cozie_env.csv** | **4.5 MB** | **이것 하나만 쓰면 됩니다** |
+| **df_cozie_env.csv** | **4.5 MB** | **기본 분석(run_all)은 이것 하나만 씀** |
 | 저장소 data/ 전체 | 425 MB | 나머지 pkl.zip 13개는 미사용 |
 | 저장소 .git | 402 MB | sparse clone 으로 회피 |
-| 전체 clone | 832 MB | 받지 마세요 |
+| 전체 clone | 832 MB | 받지 말 것 |
 
 `fetch_data.sh` 는 raw URL 로 파일 하나만 받고(약 4.5 MB),
-실패하면 `--filter=blob:none --sparse --depth 1` sparse clone 으로 재시도합니다(약 5 MB).
+실패하면 `--filter=blob:none --sparse --depth 1` sparse clone 으로 재시도함(약 5 MB).
 
 > 저장소: `FedericoTartarini/dorn-longitudinal-tc-study` · 브랜치 `main` · 커밋 `57b68c9` (2022-12-01)
-> 이 패키지의 결과는 이 커밋 기준입니다.
-> **Dorn 데이터 저장소에는 LICENSE 파일이 없습니다** — 데이터는 이 저장소에 넣지 않고 각자 내려받는 방식으로 두었습니다.
+> 이 패키지의 결과는 이 커밋 기준임.
+> **Dorn 데이터 저장소에는 LICENSE 파일이 없음** — 데이터는 이 저장소에 넣지 않고 각자 내려받는 방식으로 둠.
 
 > Tartarini F., Miller C., Quintana M. et al. (2022).
 > "Personal comfort models based on a six-month experiment using environmental parameters and data from wearables."
@@ -59,9 +55,9 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | `notebooks/quintana2021_model.ipynb` | **Quintana 예측 모델** — Dorn 과 같은 방법 · 요인 8단계 (건물·층, 신체·생활, 성격·민감성 설문 포함) (약 3분) | 새 사용자 0.660 · 개인 0.625 ± 0.29 — 보조 근거 |
 | `notebooks/dorn_tartarini2022_model.ipynb` | **냉방 요구 예측 모델** — 요인 8단계 사다리 × 모델 3종 × 평가 2종 (새 사용자 / 개인) · 순열 중요도 (약 10분) | 결과는 노트북 참고 |
 
-> **주의** — LOSO 집계는 반드시 **폴드별 평균**입니다.
-> 예측확률을 사용자끼리 풀링하면 기저율 차이(1.1~96.7%)로 AUC가 0.42까지 떨어집니다.
-> `roc.py`(구버전, 풀링 방식)는 패키지에서 제외했습니다.
+> **주의** — LOSO 집계는 반드시 **폴드별 평균**임.
+> 예측확률을 사용자끼리 풀링하면 기저율 차이(1.1~96.7%)로 AUC가 0.42까지 떨어짐.
+> `roc.py`(구버전, 풀링 방식)는 패키지에서 제외함.
 
 ### 열생리 시뮬레이션 (데이터 불필요 · JOS-3만)
 
@@ -86,7 +82,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 
 ## 결과 파일 (results/)
 
-이미 돌려둔 출력입니다. 재실행 없이 수치만 확인할 때 쓰세요.
+이미 돌려둔 출력임. 재실행 없이 수치만 확인할 때 씀.
 
 | 파일 | 내용 |
 |---|---|
@@ -135,8 +131,8 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | 피험체 | 25세 남성 172 cm 68 kg | JOS-3 기본 |
 | 통근 시나리오 | 실내 5분 → 실외 11분 → 실내 9분 | 가정 |
 
-**부위별 투입 냉각량은 동일하지 않습니다.** 같은 환경 조건(−6 ℃ · +1.2 m/s)을 걸었고,
-면적에 비례해 3.2 W(목) ~ 20.6 W(골반)로 달라집니다. `sim_norm.py` 가 1 W당으로 정규화합니다.
+**부위별 투입 냉각량은 동일하지 않음.** 같은 환경 조건(−6 ℃ · +1.2 m/s)을 걸었고,
+면적에 비례해 3.2 W(목) ~ 20.6 W(골반)로 달라짐. `sim_norm.py` 가 1 W당으로 정규화함.
 
 ---
 
@@ -165,8 +161,8 @@ JOS-3 v0.5.0 · Takahashi et al., *Energy and Buildings* 231:110575, 2021 · MIT
 
 ## 라이선스
 
-이 저장소의 코드·노트북·문서는 [MIT License](LICENSE) 입니다.
-**데이터셋은 포함되어 있지 않으며 MIT 대상이 아닙니다** — 각 원본의 조건을 따르세요.
+이 저장소의 코드·노트북·문서는 [MIT License](LICENSE) 임.
+**데이터셋은 포함되어 있지 않고 MIT 대상이 아님** — 각 원본의 조건을 따를 것.
 
 | 데이터셋 | 라이선스 |
 |---|---|
