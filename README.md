@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 > 저장소: `FedericoTartarini/dorn-longitudinal-tc-study` · 브랜치 `main` · 커밋 `57b68c9` (2022-12-01)
 > 이 패키지의 결과는 이 커밋 기준입니다.
-> **LICENSE 파일이 저장소에 없습니다** — 재배포는 피하고 각자 내려받는 방식으로 두었습니다.
+> **Dorn 데이터 저장소에는 LICENSE 파일이 없습니다** — 데이터는 이 저장소에 넣지 않고 각자 내려받는 방식으로 두었습니다.
 
 > Tartarini F., Miller C., Quintana M. et al. (2022).
 > "Personal comfort models based on a six-month experiment using environmental parameters and data from wearables."
@@ -160,3 +160,16 @@ D(전신방열) = SUM_i THLsk_i(냉각) - SUM_i THLsk_i(기준)     ← 합계, 
 
 JOS-3 v0.5.0 · Takahashi et al., *Energy and Buildings* 231:110575, 2021 · MIT License
 체감 환산: Zhang et al., *Building and Environment* 45(2), 2010, Part I·III
+
+---
+
+## 라이선스
+
+이 저장소의 코드·노트북·문서는 [MIT License](LICENSE) 입니다.
+**데이터셋은 포함되어 있지 않으며 MIT 대상이 아닙니다** — 각 원본의 조건을 따르세요.
+
+| 데이터셋 | 라이선스 |
+|---|---|
+| Dorn (Tartarini et al. 2022) | 원본 저장소에 LICENSE 없음 — 재배포 금지, `./fetch_data.sh` 로 각자 받기 |
+| Quintana et al. 2021 (Zenodo 5502441) | CC-BY-4.0 — 사용 시 출처 표기 |
+| JOS-3 (Takahashi et al. 2021) | MIT |
