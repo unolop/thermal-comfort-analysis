@@ -66,5 +66,17 @@ for name in METHODS:
     print(f"{name:<9} 피부온 하강 최대: {best['part_ko']} {best['d_tsk_local']:+.2f}℃ (머리 {h['d_tsk_local']:+.2f}) · "
           f"㎡당 방열 최대: {bpm['part_ko']} {bpm['d_hl_local_per_m2']:+.0f} W/㎡ (머리 {h['d_hl_local_per_m2']:+.0f})")
 
-json.dump(rows, open('results/methods.json', 'w'), ensure_ascii=False, indent=1)
+# ── 복사온도 민감도: 실외 복사온도 33 → 50 ℃ (햇빛) 일 때 머리 피부온 ──
+def radiant(tr_all=33.0, tr_head=None, minutes=20):
+    m = base_model()
+    tr = np.full(17, tr_all)
+    if tr_head is not None: tr[0] = tr_head
+    m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = np.full(17, 33.0), tr, 60.0, np.full(17, 0.3), np.full(17, 0.3), 2.3
+    m.simulate(minutes, 60, output=True)
+    return m.dict_results()['TskHead'][-1]
+ref_head = radiant()
+rad = dict(whole_body=round(radiant(tr_all=50.0) - ref_head, 2), head_only=round(radiant(tr_head=50.0) - ref_head, 2))
+print(f"\n=== 복사온도 33 → 50 ℃ 의 머리 피부온 상승 ===\n전신에 복사 {rad['whole_body']:+.2f} ℃ · 머리에만 복사 {rad['head_only']:+.2f} ℃")
+
+json.dump(dict(methods=rows, radiant_33_to_50=rad), open('results/methods.json', 'w'), ensure_ascii=False, indent=1)
 print("\n저장: results/methods.json")
