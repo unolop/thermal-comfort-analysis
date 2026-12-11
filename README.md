@@ -12,7 +12,7 @@ pip install -r requirements.txt
 
 ---
 
-## Presentation Q&A — 저장소 분석 결과
+## Presentation Q&A 
 
 *(결과 원문: [roc2.log](results/roc2.log) · [r2_hr.log](results/r2_hr.log) · [light_auc.log](results/light_auc.log) · [ladder.log](results/ladder.log) · [real.log](results/real.log) · [power.log](results/power.log) · [norm.json](results/norm.json) · [eda.json](results/eda.json))*
 
@@ -34,6 +34,7 @@ pip install -r requirements.txt
 
 **Q4 어디를 식히나**
 - 머리 냉각 시 전신 방열 −10.8 W (머리 자체 +9.77 · 나머지 −20.62) ([`thl.py`](scripts/thl.py)).
+- 원인은 발한 억제임 — 머리를 식히면 나머지 16분절의 증발 방열이 −22.6 W 줄고 현열은 +2.0 W 늘어남. 심부 온도는 그대로 (+0.002 ℃) ([`thl.py`](scripts/thl.py), [thl.log](results/thl.log)).
 - 1 W당으로 환산해도 머리만 음수 −1.11. 목은 +0.06 으로 전신 방열 기여가 거의 없음 ([`sim_norm.py`](scripts/sim_norm.py)).
 - 머리 피부온(불쾌 지표, 34.5 ℃)을 낮추는 것은 머리 냉각뿐임. 목 · 가슴 · 등 · 팔 · 허벅지를 식히면 머리 피부온 변화는 0.00 ~ +0.05 ℃ ([`sim_methods.py`](scripts/sim_methods.py)).
 
