@@ -127,7 +127,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | 최대 냉각 출력 | 5.5 W (TEC 4.0 + 블로워 1.0 + 제어 0.5) | 데이터시트 추정 |
 | 배터리 | 3.7 Wh (1000 mAh @ 3.7 V) | 설계값 |
 | 불쾌 임계 | 머리 피부온 34.5 ℃ | 가정 |
-| 체감 민감도 | 0.5 ℃ / 1단계 | 보수적 가정 |
+| 체감 민감도 | 0.5 ℃ / 1단계 | **인용만 — 코드 미사용** (어떤 스크립트도 읽지 않음) |
 | 피험체 | 25세 남성 172 cm 68 kg | JOS-3 기본 |
 | 통근 시나리오 | 실내 5분 → 실외 11분 → 실내 9분 | 가정 |
 
@@ -155,7 +155,7 @@ D(전신방열) = SUM_i THLsk_i(냉각) - SUM_i THLsk_i(기준)     ← 합계, 
 ```
 
 JOS-3 v0.5.0 · Takahashi et al., *Energy and Buildings* 231:110575, 2021 · MIT License
-체감 환산: Zhang et al., *Building and Environment* 45(2), 2010, Part I·III
+체감 환산: Zhang et al., *Building and Environment* 45(2), 2010, Part I·III — **인용만, 코드 미사용** (국소→전신 체감 계수는 구현되어 있지 않음)
 
 ---
 
