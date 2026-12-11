@@ -1,0 +1,4 @@
+# Tartarini dataset has no LICENSE — fetch with ./fetch_data.sh, do not commit
+data/
+__pycache__/
+*.pyc
