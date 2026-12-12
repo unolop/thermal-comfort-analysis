@@ -73,6 +73,13 @@ pip install -r requirements.txt
 - 유일한 대리변수인 조도는 직장 고정 센서(Ubibot)값이라 전체 21,671건 중 7,751건, 실외 1,436건 중 13건에만 있음 ([`light_auc.py`](scripts/light_auc.py)).
 - 조도를 넣어도 AUC 개선 없음 — 0.697 → 0.691 (차이는 SD ±0.085 안), 조도 있는 응답만 보면 0.686 → 0.686.
 - 착의 · 활동은 4단계 자가보고, 기류는 감지 여부(자가보고)만 있음.
+
+**Q9 손목 센서로 머리 냉각을 제어할 수 있나** (JOS-3, [`sim_sensor.py`](scripts/sim_sensor.py))
+- 냉각이 꺼져 있을 때는 손목으로 머리 피부온을 잘 추정함 — 무작위 실외 조건 300개에서 손목 피부온 R² 0.88, 손목 공기온도 0.71, 둘 다 0.90.
+- 손목이 머리보다 먼저 알려주지는 않음 — 통근 중 1분 변화의 상관이 같은 분에서 가장 큼 (손목 피부온 0.91, 1분 앞서면 0.59).
+- 머리를 식히면 손목은 모름 — 냉풍 + 송풍을 켜면 머리 피부온 −2.58 ℃, 손목 공기 +0.00 ℃ · 손목 피부 +0.05 ℃.
+- 손목 = 언제 냉각이 필요한지 예측, 머리 = 냉각 효과 확인. 폐루프에는 머리 쪽 신호가 하나 필요함.
+- JOS-3 는 몸 주변 미기후가 없어 '손목 공기온도' = 손목 주변 기온임.
 ---
 
 ## Datasets
@@ -119,7 +126,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | `roc2.py` | ROC 곡선 (LOSO 20폴드) | AUC 0.558 / 0.622 / 0.697 / **0.716** (2026-12-11 met 매핑 수정 전 0.702) |
 | `notebooks/dorn_tartarini2022_eda.ipynb` | **Dorn 전체 데이터 EDA** — 측정 요인 44개 표 · 개인차 그림 A~F · 스트림 · 피험자/외기 vs 시뮬 가정 · 저자 벤치마크 · SHAP (`./fetch_data.sh --full`, 약 2.5분) | 같은 온도에서 요구율 3~99 % · 쾌적 임계 23~44 ℃ |
 | `notebooks/quintana2021_eda.ipynb` | **Quintana 2021 EDA** — 요인 28개 표 · 실내/실외 · 온도별 개인차 · Dorn 비교 · 피험자 (`./fetch_data.sh --quintana`, 약 20초) | 실외 응답 40 % · 같은 온도면 실외 효과 작음 |
-| `notebooks/qa_answers.ipynb` | **발표 Q&A 답 + 그림** — Q1 ~ Q8 를 `results/` 파일만으로 그림과 함께 정리 (데이터 불필요, 몇 초) · 시뮬레이션 GIF 2종 포함 | Q&A 와 같은 수치 |
+| `notebooks/qa_answers.ipynb` | **발표 Q&A 답 + 그림** — Q1 ~ Q9 를 `results/` 파일만으로 그림과 함께 정리 (데이터 불필요, 몇 초) · 시뮬레이션 GIF 2종 포함 | Q&A 와 같은 수치 |
 | `notebooks/quintana2021_model.ipynb` | **Quintana 예측 모델** — Dorn 과 같은 방법 · 요인 8단계 (건물·층, 신체·생활, 성격·민감성 설문 포함) (약 3분) | 새 사용자 0.660 · 개인 0.625 ± 0.29 — 보조 근거 |
 | `notebooks/dorn_tartarini2022_model.ipynb` | **냉방 요구 예측 모델** — 요인 8단계 사다리 × 모델 3종 × 평가 2종 (새 사용자 / 개인) · 순열 중요도 (약 10분) | 결과는 노트북 참고 |
 
@@ -134,6 +141,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | `sim_parts.py` | 17분절 냉각 순위 | 골반 +8.6W … 머리 −10.8W |
 | `sim_norm.py` | 부위별 면적·투입량 정규화 | 1W당 머리 −1.11 · 골반 +0.42 |
 | `sim_methods.py` | **냉각 방식 × 부위** (송풍 · 냉풍 · 차양 · 조합) | 머리 송풍 −0.59 ℃ · 냉풍+송풍 −2.00 ℃ |
+| `sim_sensor.py` | 손목 신호로 머리 피부온 추정 · 선행 여부 · 머리 냉각 감지 | 냉각 없음 R² 0.90 · 냉각 시 손목 변화 ≈ 0 |
 | `thl.py` | 머리/골반 방열 분해 | 머리 자체 +9.77 / 나머지 −20.62 W |
 | `sim_energy.py` | 제어 정책 3종 | 정책별 에너지·피크 |
 | `sim_ladder.py` | **동일 쾌적 3단 비교** | 수동 0.730 / 반응 0.550 / 예측 0.594 Wh |
