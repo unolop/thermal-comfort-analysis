@@ -4,8 +4,8 @@ set -eo pipefail
 mkdir -p results figures
 echo "[1/15] 기술통계";            python scripts/eda.py
 echo "[2/15] 쾌적대 · 냉방 임계";     python scripts/comfort_band.py | tee results/comfort_band.log
-echo "[3/15] 신호별 AUC 기여도";    python scripts/analyze_tartarini.py
-echo "[4/15] 부위 x 신호 그리드";   python scripts/grid_tartarini.py
+echo "[3/15] 신호별 AUC 기여도";    python scripts/analyze_tartarini.py | tee results/analyze.log
+echo "[4/15] 부위 x 신호 그리드";   python scripts/grid_tartarini.py | tee results/grid.log
 echo "[5/15] ROC 곡선 (LOSO)";     python scripts/roc2.py | tee results/roc2.log
 echo "[6/15] 심박→온도 R²";      python scripts/r2_hr.py | tee results/r2_hr.log
 echo "[7/15] 조도 추가 AUC";      python scripts/light_auc.py | tee results/light_auc.log
