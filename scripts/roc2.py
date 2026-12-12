@@ -10,12 +10,14 @@ d['met_n']=d.met.map({'resting':0.8,'sitting':1.0,'standing':1.4,'exercising':3.
 d['clo_n']=d.clothing.map({'Very light':0.3,'Light':0.5,'Medium':0.7,'Heavy':1.0})
 d['airvel']=(d['air-vel']=='Yes').astype(int); d['loc_n']=d.location.astype('category').cat.codes
 B=['heartRate','restingHR','hour','dow','out','loc_n']
-SETS={'기준선 (심박 + 시간 · 장소)':B,'+ 손목 피부온':B+['t-skin'],
+NOHR=['hour','dow','out','loc_n']
+SETS={'시간 · 장소만 (심박 제외)':NOHR,'기준선 (심박 + 시간 · 장소)':B,'+ 손목 피부온':B+['t-skin'],
       '+ 몸 근처 온도':B+['t-skin','t-nb','t-bag'],
       '+ 환경 · 활동 (전체)':B+['t-skin','t-nb','t-bag','t-env','rh-env','met_n','clo_n','airvel']}
 grid=np.linspace(0,1,101); out={}
 for name,feats in SETS.items():
-    sub=d.dropna(subset=feats+['y']); tprs=[];aucs=[]
+    # 심박 제외 세트는 기준선과 같은 행을 씀 — 두 곡선의 차이가 심박의 기여만 되도록
+    sub=d.dropna(subset=(B if feats is NOHR else feats)+['y']); tprs=[];aucs=[]
     for u in sorted(sub.userid.unique()):
         tr=sub[sub.userid!=u]; te=sub[sub.userid==u]
         if te.y.nunique()<2 or len(te)<20: continue
