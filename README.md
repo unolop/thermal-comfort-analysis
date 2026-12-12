@@ -15,6 +15,8 @@ pip install -r requirements.txt
 ## Presentation Q&A
 
 **Q1 왜 고정 임계 제어가 실패하나**
+- 사람마다 쾌적한 온도(중립 온도)가 28.2 ~ 31.6 ℃ 로 3.4 ℃ 차이남 — '그대로' 응답 시점의 몸 근처 온도 중앙값 ([`comfort_band.py`](scripts/comfort_band.py)).
+- "더 시원하게" 를 누르기 시작하는 온도(냉방 임계)는 26.2 ~ 33.3 ℃ (관측 범위 안 13명, 나머지 7명은 외삽).
 - "더 시원하게" 비율이 사람마다 1.1~96.7% ([`eda.py`](scripts/eda.py)).
 - 같은 몸 근처 온도(30~31 ℃)에서도 20명의 요구율이 3~99% ([`dorn_tartarini2022_eda.ipynb`](notebooks/dorn_tartarini2022_eda.ipynb)).
 - 개인차가 극단적이라 고정 임계값은 누군가에겐 항상 틀림.
@@ -108,6 +110,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | 파일 | 하는 일 | 주요 출력 |
 |---|---|---|
 | `eda.py` | 기술통계 전체 | 21,671응답 · 요구율 1.1~96.7% · 결측률 |
+| `comfort_band.py` | 사용자별 쾌적 온도대 · 중립 온도 · 냉방 임계 | 중립 28.2~31.6 ℃ · 임계 26.2~33.3 ℃ |
 | `analyze_tartarini.py` | 신호별 AUC 기여도 | 몸근처 +0.141 · 손목 +0.068 |
 | `grid_tartarini.py` | 부위 × 신호 그리드 | 부위별 기여 순위 |
 | `r2_hr.py` | 심박 → 손목 피부온·몸 근처 온도 회귀 (LOSO R², 평균값 예측 대비) | 심박만 R² −0.54 = 평균값 예측 −0.54 |
