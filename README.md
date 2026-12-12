@@ -33,7 +33,7 @@ pip install -r requirements.txt
 **Q4 어디를 식히나**
 - 머리 냉각 시 전신 방열 −10.8 W (머리 자체 +9.77 · 나머지 −20.62) ([`thl.py`](scripts/thl.py)).
 - 원인은 발한 억제임 — 머리를 식히면 나머지 16분절의 증발 방열이 −22.6 W 줄고 현열은 +2.0 W 늘어남. 심부 온도는 그대로 (+0.002 ℃) ([`thl.py`](scripts/thl.py), [thl.log](results/thl.log)).
-- 1 W당으로 환산해도 머리만 음수 −1.11. 목은 +0.06 으로 전신 방열 기여가 거의 없음 ([`sim_norm.py`](scripts/sim_norm.py)).
+- 1 W당으로 환산하면 머리 −1.11 로 압도적임 (가슴 −0.06 · 등 −0.08 은 거의 0). 목은 +0.06 으로 전신 방열 기여가 거의 없음 ([`sim_norm.py`](scripts/sim_norm.py)).
 - 머리 피부온(불쾌 지표, 34.5 ℃)을 낮추는 것은 머리 냉각뿐임. 목 · 가슴 · 등 · 팔 · 허벅지를 식히면 머리 피부온 변화는 0.00 ~ +0.05 ℃ ([`sim_methods.py`](scripts/sim_methods.py)).
 
 **Q5 어떤 방식·폼팩터인가**
@@ -115,6 +115,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 | `roc2.py` | ROC 곡선 (LOSO 20폴드) | AUC 0.558 / 0.622 / 0.697 / **0.716** (2026-12-11 met 매핑 수정 전 0.702) |
 | `notebooks/dorn_tartarini2022_eda.ipynb` | **Dorn 전체 데이터 EDA** — 측정 요인 44개 표 · 개인차 그림 A~F · 스트림 · 피험자/외기 vs 시뮬 가정 · 저자 벤치마크 · SHAP (`./fetch_data.sh --full`, 약 2.5분) | 같은 온도에서 요구율 3~99 % · 쾌적 임계 23~44 ℃ |
 | `notebooks/quintana2021_eda.ipynb` | **Quintana 2021 EDA** — 요인 28개 표 · 실내/실외 · 온도별 개인차 · Dorn 비교 · 피험자 (`./fetch_data.sh --quintana`, 약 20초) | 실외 응답 40 % · 같은 온도면 실외 효과 작음 |
+| `notebooks/qa_answers.ipynb` | **발표 Q&A 답 + 그림** — Q1 ~ Q8 를 `results/` 파일만으로 그림과 함께 정리 (데이터 불필요, 몇 초) · 시뮬레이션 GIF 2종 포함 | Q&A 와 같은 수치 |
 | `notebooks/quintana2021_model.ipynb` | **Quintana 예측 모델** — Dorn 과 같은 방법 · 요인 8단계 (건물·층, 신체·생활, 성격·민감성 설문 포함) (약 3분) | 새 사용자 0.660 · 개인 0.625 ± 0.29 — 보조 근거 |
 | `notebooks/dorn_tartarini2022_model.ipynb` | **냉방 요구 예측 모델** — 요인 8단계 사다리 × 모델 3종 × 평가 2종 (새 사용자 / 개인) · 순열 중요도 (약 10분) | 결과는 노트북 참고 |
 
@@ -141,6 +142,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 |---|---|
 | `fig_body.py` | `figures/fig_bodymap.png` — 17분절 방열 지도 |
 | `fig_anim.py` | `figures/sim_commute.gif` — 통근 25분 애니메이션 |
+| `fig_methods_anim.py` | `figures/sim_methods.gif` — 냉각 방식별 머리 피부온, 실외 보행 20분 |
 
 ---
 
@@ -172,7 +174,7 @@ Quintana et al. 2021, "Longitudinal personal thermal comfort preference data in 
 
 **시뮬레이션 (JOS-3)**
 - 머리 냉각 시 전신 방열 **−10.8 W** (머리 +9.77 / 나머지 −20.62)
-- 1 W당 환산해도 머리 −1.11로 유일한 음수 — 체감 1위 = 방열 억제 1위
+- 1 W당 환산해도 머리 −1.11 로 압도적 (가슴 −0.06 · 등 −0.08 은 거의 0) — 체감 1위 = 방열 억제 1위
 - 목은 1 W당 +0.06 — 현행 넥밴드가 전신 방열에 거의 기여 못 함
 
 **제어 (동일 쾌적 조건)**

@@ -15,4 +15,4 @@ echo "[10/13] 냉각 방식 × 부위";      python scripts/sim_methods.py | tee
 echo "[11/13] 제어 3단 비교";        python scripts/sim_ladder.py | tee results/ladder.log
 echo "[12/13] 예측 정확도 반영";      python scripts/sim_real.py | tee results/real.log
 echo "[13/13] 전력 수지";            python scripts/sim_power.py | tee results/power.log
-echo "그림:"; python scripts/fig_body.py; python scripts/fig_anim.py
+echo "그림:"; python scripts/fig_body.py; python scripts/fig_anim.py; python scripts/fig_methods_anim.py
