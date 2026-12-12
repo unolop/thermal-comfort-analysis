@@ -12,8 +12,7 @@ pip install -r requirements.txt
 
 ---
 
-## Presentation Q&A 
-
+## Presentation Q&A
 
 **Q1 왜 고정 임계 제어가 실패하나**
 - "더 시원하게" 비율이 사람마다 1.1~96.7% ([`eda.py`](scripts/eda.py)).
