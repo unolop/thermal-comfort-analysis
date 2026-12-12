@@ -14,7 +14,6 @@ pip install -r requirements.txt
 
 ## Presentation Q&A 
 
-*(결과 원문: [roc2.log](results/roc2.log) · [r2_hr.log](results/r2_hr.log) · [light_auc.log](results/light_auc.log) · [ladder.log](results/ladder.log) · [real.log](results/real.log) · [power.log](results/power.log) · [norm.json](results/norm.json) · [eda.json](results/eda.json))*
 
 **Q1 왜 고정 임계 제어가 실패하나**
 - "더 시원하게" 비율이 사람마다 1.1~96.7% ([`eda.py`](scripts/eda.py)).
