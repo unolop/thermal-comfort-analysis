@@ -11,21 +11,21 @@ INK = "#1A1A1A"
 OUT = os.path.join(os.path.dirname(__file__), "..", "figures")
 
 BLOCKS = {
- # ① 지배 방정식 — 분절·층별 열수지
+ # ① 지배 방정식 — 85개 노드의 열수지, 음해법으로 한 번에 푼다
  "eq_balance": [
    r"$C_i\,\dfrac{dT_i}{dt} \;=\; Q_i \;-\; B_i \;-\; D_i \;-\; RES_i$",
-   r"$B_i = \rho c\,\cdot BF_i\,(T_{art}-T_i)\qquad D_i = K_i\,(T_i-T_{i+1})$",
+   r"$\mathbf{A}\,\mathbf{T}^{\,n+1}=\mathbf{T}^{\,n}+\mathbf{B}\,T_o+\mathbf{Q}\;,\quad \mathbf{A}=\mathbf{I}+\dfrac{\Delta t}{C}(\mathbf{K}+\mathbf{BF})$",
  ],
  # ② 피부 방열 = 현열 + 잠열
  "eq_skin": [
-   r"$THL_{sk} \;=\; SHL_{sk} \;+\; E_{sk}$",
-   r"$SHL_{sk}=\dfrac{T_{sk}-T_o}{R_t}\,A\;,\qquad T_o=\dfrac{h_c T_a + h_r T_r}{h_c + h_r}$",
+   r"$THL_{sk}=SHL_{sk}+E_{sk}\;,\qquad SHL_{sk}=\dfrac{T_{sk}-T_o}{R_t}\,A$",
+   r"$T_o=\dfrac{h_c T_a + h_r T_r}{h_c + h_r}\;,\qquad R_t=\dfrac{1}{(h_c+h_r)\,f_{cl}}+0.155\,clo$",
    r"$E_{sk}=w\,\dfrac{P_{sk,s}-P_a}{R_{et}}\,A\;,\qquad w=0.06+0.94\,\dfrac{E_{sw}}{E_{max}}$",
  ],
- # ③ 체온 조절 — 발한은 전신 신호로 결정된다
+ # ③ 체온 조절 — JOS-3 의 실제 계수
  "eq_sweat": [
-   r"$E_{sw}=\left(c_{cr}\,Err_{cr}\;+\;c_{sk}\,(WRMS-CLDS)\right)\cdot 2^{\,Err_{sk}/10}$",
-   r"$Err = T - T_{set}\qquad WRMS-CLDS \;=\; \mathrm{(warm-cold\ signal)}$",
+   r"$Sig_{sw}=371.2\,Err_{cr,\,head}\;+\;33.64\,(WRMS-CLDS)$",
+   r"$E_{sw,\,i}=\chi_i\cdot Sig_{sw}\cdot 2^{\,Err_{sk}/10}\;,\qquad Err=T-T_{set}$",
  ],
  # ④ JOS-3 위에 우리가 얹은 식
  "eq_ours": [
