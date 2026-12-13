@@ -4,8 +4,17 @@ sim_ladder.py 와 다른 점은 셋뿐이다.
  ① 냉각 부위  머리 1분절 → 등 + 가슴 2분절 (조끼)
  ② 착의       머리는 맨살(icl 0)이었으나 조끼는 옷 위에 입으므로 전 분절 0.3 clo
  ③ 추적 온도  머리 피부온 → 등 피부온
-정책 세 가지(수동 정출력 · 자동 반응형 · 예측형)와 동일 쾌적 보정 방식은 그대로 두어
-머리판과 비교가 되게 했다. P_MAX 는 같은 5.5 W 로 고정 — 절대 에너지는 이 값에 비례한다.
+정책 세 가지(수동 정출력 · 자동 반응형 · 예측형)와 동일 쾌적 보정 방식은 그대로 두었다.
+P_MAX 는 5.5 W 로 고정 — 절대 에너지는 이 값에 비례한다.
+
+2026-12-13 수정 — 예측형 제어가 거꾸로 돌고 있었다.
+  구판: 선행 구간에 듀티 0.55 를 고정으로 걸어 실내에서 등 피부온이 34.36 → 33.09 ℃ 까지
+  떨어졌고(이미 쾌적한 26 ℃ 실내에서 1.3 ℃ 과냉), 그 바람에 비례항 0.9·(Tsk−33.5) 가 음수가 되어
+  **실외로 나가는 순간 냉각이 꺼졌다**. 부하가 들어오는 시점에 출력이 0 이었다.
+  게다가 과냉으로 평균 피부온을 미리 낮춰 두면 '같은 평균'이라는 공정 비교 기준을 유리하게
+  깎아먹는다 — 절감률이 그만큼 부풀려졌다.
+  현판: 피드포워드(나갈 것을 아니까 미리 켜고 실외 내내 유지) + 비례 트림 + 과냉 바닥.
+  과냉 분(T_FLOOR 미만)도 같이 세어 '너무 차가운 것'도 비용으로 드러나게 했다.
 """
 import numpy as np, json, os
 import jos3
@@ -19,7 +28,10 @@ TRACK = IX['Back']                      # 추적 온도 = 등 피부온
 IN_PRE, OUT, IN_POST = 5, 11, 9
 T_IN, T_OUT, RH_IN, RH_OUT = 26.0, 33.0, 50.0, 60.0
 TOTAL = IN_PRE + OUT + IN_POST
-P_MAX = 5.5; BATT_WH = 3.7; DISC = 34.5
+P_MAX = 5.5; BATT_WH = 3.7
+DISC = 34.5          # 불쾌(더움) 임계
+T_FLOOR = 33.7       # 과냉 바닥 — 이 아래로 내려가면 '너무 차갑다'
+T_SET = 34.0         # 유지 목표
 DT_AIR = 6.0; DVA = 1.2                 # 냉풍 −6 ℃ · 송풍 +1.2 m/s (듀티 u 에 비례)
 
 
@@ -53,19 +65,27 @@ def run(pol):
     return dict(tsk=tsk, u=us, energy=float(us.sum() * P_MAX / 60),
                 peak=float(us.max() * P_MAX), mean_tsk=float(tsk.mean()),
                 out_tsk=float(tsk[IN_PRE:IN_PRE + OUT].mean()),
-                disc=int((tsk > DISC).sum()),
+                disc=int((tsk > DISC).sum()), cold=int((tsk < T_FLOOR).sum()),
+                min_tsk=float(tsk.min()),
                 commutes=(BATT_WH / float(us.sum() * P_MAX / 60) if us.sum() > 0 else float('inf')))
 
 
-# 기준: 예측형 (선행 가동 3분 · 비례 제어 · 복귀 2분 전 종료)
+# 기준: 예측형 = 피드포워드 + 비례 트림 + 과냉 바닥
+#  · 피드포워드 — 나갈 것을 아니까 PRE 분 먼저 켜고 실외 내내 유지한다 (나가는 순간 꺼지지 않음)
+#  · 비례 트림  — 설정점 T_SET 를 기준으로 출력을 올리고 내린다
+#  · 과냉 바닥  — 피부온이 T_FLOOR 아래면 끈다 (실내에서 과냉으로 평균을 깎지 않게)
 PRE, COAST = 3, 2
+FF, KP = 0.45, 0.9
+KP_PRE, U_PRE_MAX = 0.5, 0.5   # 선행 구간은 약하게 — 바닥(T_FLOOR)에 수렴시키고 밑돌지 않게
 
 
 def predictive(t, tsk, s):
     a, b = IN_PRE, IN_PRE + OUT
-    if a - PRE <= t < a: return 0.55
-    if a <= t < b - COAST: return float(np.clip(0.9 * (tsk - 33.5), 0, 1))
-    return 0.0
+    if not (a - PRE <= t < b - COAST): return 0.0
+    if tsk < T_FLOOR: return 0.0
+    if t < a:                                      # 실내 선행 — 바닥을 목표로 약하게
+        return float(np.clip(KP_PRE * (tsk - T_FLOOR), 0, U_PRE_MAX))
+    return float(np.clip(FF + KP * (tsk - T_SET), 0, 1))   # 실외 — 피드포워드 유지 + 비례 트림
 
 
 P = run(predictive); target = P['mean_tsk']
@@ -98,11 +118,11 @@ def mk_react(c):
 R = tune(mk_react, 33.0, 35.6, "자동 반응형", up=False)
 
 print("\n=== 동일 쾌적(평균 등 피부온) 조건에서 통근 1회 ===")
-print(f"{'제어 단계':<26}{'에너지':>10}{'피크':>9}{'평균 피부온':>12}{'충전당':>9}{'불쾌분':>8}")
+print(f"{'제어 단계':<26}{'에너지':>10}{'피크':>9}{'평균 피부온':>12}{'최저':>8}{'충전당':>9}{'더움':>7}{'과냉':>7}")
 for lab, r in [("① 수동 정출력 (사람이 켬)", M), ("② 자동 반응형 (임계값 제어)", R),
                ("③ 예측형 (선행 + 비례 + 조기종료)", P)]:
     print(f"{lab:<26}{r['energy']:>8.3f}Wh{r['peak']:>7.1f}W{r['mean_tsk']:>10.2f}℃"
-          f"{r['commutes']:>7.1f}회{r['disc']:>6}분")
+          f"{r['min_tsk']:>7.2f}℃{r['commutes']:>7.1f}회{r['disc']:>5}분{r['cold']:>6}분")
 
 aut = M['energy'] - R['energy']; pred = R['energy'] - P['energy']; tot = M['energy'] - P['energy']
 print(f"\n--- 절감의 출처 (통근 1회 = {TOTAL}분) ---")
@@ -110,16 +130,17 @@ print(f"자동화 몫  ① → ②  {aut*1000:6.1f} mWh  ({100*aut/M['energy']:+
 print(f"예측 몫    ② → ③  {pred*1000:6.1f} mWh  ({100*pred/M['energy']:+.1f}%)")
 print(f"합계       ① → ③  {tot*1000:6.1f} mWh  ({100*tot/M['energy']:+.1f}%)")
 print(f"\n피크 전력  ①{M['peak']:.1f}W → ②{R['peak']:.1f}W → ③{P['peak']:.1f}W "
-      f"({100*(P['peak']-M['peak'])/M['peak']:+.1f}%)")
-print("주: 에너지 절감은 자동화(①→②) 몫이고 예측(②→③)은 에너지를 더 쓸 수 있다.")
+      f"(②→③ {100*(P['peak']-R['peak'])/R['peak']:+.1f}% · ①→③ {100*(P['peak']-M['peak'])/M['peak']:+.1f}%)")
+print("주: 에너지는 자동화(①→②)가 크게 벌고 예측(②→③)이 조금 더 번다. 예측이 확실히 버는 것은 피크다.")
 
 root = os.path.join(os.path.dirname(__file__), '..')
 json.dump({"setup": dict(cooled=['Back', 'Chest'], track='Back', p_max_w=P_MAX,
                          dt_air_c=-DT_AIR, dva_ms=DVA, clo=0.3, disc_c=DISC,
+                         floor_c=T_FLOOR, set_c=T_SET, ff=FF, kp=KP,
                          minutes=TOTAL, phases=[IN_PRE, OUT, IN_POST]),
            **{k: dict(energy=round(v['energy'], 4), peak=round(v['peak'], 2),
                       mean_tsk=round(v['mean_tsk'], 3), commutes=round(v['commutes'], 1),
-                      disc=v['disc'],
+                      disc=v['disc'], cold=v['cold'], min_tsk=round(v['min_tsk'], 2),
                       u=[round(float(x), 3) for x in v['u']],
                       tsk=[round(float(x), 2) for x in v['tsk']])
               for k, v in [("manual", M), ("reactive", R), ("predictive", P)]}},

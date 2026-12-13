@@ -27,22 +27,22 @@
    "basis": "connection interval 길게"
   }
  ],
- "cool_avg_mw": 1089.1,
- "ai_share_pct": 0.51,
+ "cool_avg_mw": 1211.3,
+ "ai_share_pct": 0.46,
  "energy_wh": {
-  "manual": 0.6558,
-  "reactive": 0.6417,
-  "predictive": 0.4538,
-  "predictive_plus_ai": 0.4561
+  "manual": 0.6521,
+  "reactive": 0.55,
+  "predictive": 0.5047,
+  "predictive_plus_ai": 0.507
  },
  "commutes": {
-  "manual": 5.6,
-  "reactive": 5.8,
-  "predictive_plus_ai": 8.1
+  "manual": 5.7,
+  "reactive": 6.7,
+  "predictive_plus_ai": 7.3
  },
  "peak_w": {
-  "manual": 3.58,
+  "manual": 3.56,
   "reactive": 5.5,
-  "predictive": 3.08
+  "predictive": 3.57
  }
 }
