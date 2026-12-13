@@ -1,0 +1,141 @@
+{
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "clo": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20,
+  "plate_c": 28.0,
+  "h_c_default": 50
+ },
+ "baseline": {
+  "neck": 35.86,
+  "back": 34.72,
+  "head": 35.84,
+  "tsk_mean": 35.55,
+  "thl": 126.8,
+  "sweat": 84.9
+ },
+ "cases": [
+  {
+   "case": "① 현행 LG 넥밴드 (목 25 cm² 전도)",
+   "parts": "0 — 현행",
+   "d_neck": -0.25,
+   "d_back": 0.0,
+   "d_head": 0.0,
+   "d_tsk_mean": -0.0,
+   "d_thl": 0.0,
+   "d_sweat": -0.5
+  },
+  {
+   "case": "② 넥밴드 + 송풍 (목)",
+   "parts": "블로워 1",
+   "d_neck": -0.69,
+   "d_back": 0.01,
+   "d_head": 0.0,
+   "d_tsk_mean": -0.01,
+   "d_thl": 0.1,
+   "d_sweat": -1.4
+  },
+  {
+   "case": "③ 넥밴드 + 냉풍 + 송풍 (목)",
+   "parts": "블로워 1 + 덕트",
+   "d_neck": -1.28,
+   "d_back": 0.02,
+   "d_head": 0.0,
+   "d_tsk_mean": -0.01,
+   "d_thl": 0.1,
+   "d_sweat": -2.4
+  },
+  {
+   "case": "④ 넥밴드 연장 — 목 25 + 등 100 cm² 전도",
+   "parts": "열수송 경로 + 패드",
+   "d_neck": -0.24,
+   "d_back": -0.33,
+   "d_head": 0.01,
+   "d_tsk_mean": -0.02,
+   "d_thl": -0.1,
+   "d_sweat": -2.4
+  },
+  {
+   "case": "⑤ 넥밴드 연장 — 목 25 + 등 200 cm² 전도",
+   "parts": "열수송 경로 + 패드",
+   "d_neck": -0.24,
+   "d_back": -0.64,
+   "d_head": 0.01,
+   "d_tsk_mean": -0.04,
+   "d_thl": -0.1,
+   "d_sweat": -4.1
+  },
+  {
+   "case": "⑥ ⑤ + 등 송풍",
+   "parts": "경로 + 패드 + 블로워",
+   "d_neck": -0.24,
+   "d_back": -1.25,
+   "d_head": 0.02,
+   "d_tsk_mean": -0.08,
+   "d_thl": -0.1,
+   "d_sweat": -7.5
+  },
+  {
+   "case": "⑦ 헤드셋 — 머리 냉풍 + 송풍",
+   "parts": "신규 폼팩터",
+   "d_neck": 0.03,
+   "d_back": 0.12,
+   "d_head": -1.02,
+   "d_tsk_mean": 0.0,
+   "d_thl": -6.2,
+   "d_sweat": -13.6
+  },
+  {
+   "case": "⑧ 조끼 — 등·가슴 냉풍 + 송풍",
+   "parts": "신규 폼팩터",
+   "d_neck": 0.05,
+   "d_back": -1.51,
+   "d_head": 0.05,
+   "d_tsk_mean": -0.19,
+   "d_thl": -0.5,
+   "d_sweat": -17.0
+  },
+  {
+   "case": "⑨ 조끼 — 등·가슴 전도 200 cm² + 송풍",
+   "parts": "신규 폼팩터",
+   "d_neck": 0.04,
+   "d_back": -1.23,
+   "d_head": 0.04,
+   "d_tsk_mean": -0.17,
+   "d_thl": -0.4,
+   "d_sweat": -15.4
+  }
+ ],
+ "h_c_sensitivity": [
+  {
+   "h_c": 20,
+   "d_back": -0.25,
+   "d_thl": -0.1
+  },
+  {
+   "h_c": 50,
+   "d_back": -0.64,
+   "d_thl": -0.1
+  },
+  {
+   "h_c": 100,
+   "d_back": -1.22,
+   "d_thl": -0.1
+  },
+  {
+   "h_c": 150,
+   "d_back": -1.69,
+   "d_thl": -0.2
+  }
+ ],
+ "transport": {
+  "length_m": 0.2,
+  "cross_section_mm2": 5.0,
+  "heat_w": 2.0
+ }
+}
