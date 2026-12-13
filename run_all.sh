@@ -24,6 +24,7 @@ echo "[19/22] 부위별 전신 방열 (현행)"; python scripts/sim_bodymap.py |
 echo "[20/22] 접촉 전도 · TEC";     python scripts/sim_contact.py | tee results/contact.log; python scripts/sim_tec.py | tee results/tec.log
 echo "[21/22] 제어 3단 비교 (조끼)";  python scripts/sim_ladder_vest.py | tee results/ladder_vest.log
 echo "[22/22] 전력 수지 (조끼)";     python scripts/sim_power_vest.py | tee results/power_vest.log
+echo "발한 경로 분해";               python scripts/sim_sweat_path.py | tee results/sweat_path.log
 echo "최소 변경안 비교 (넥밴드 개조 vs 조끼)"; python scripts/sim_minimal.py | tee results/minimal.log
 echo "지표 의존성 점검";             python scripts/sim_metric.py | tee results/metric.log
 echo "그림:"; python scripts/fig_body.py; python scripts/fig_vest.py; python scripts/fig_anim_vest.py

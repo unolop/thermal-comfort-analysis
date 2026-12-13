@@ -1,0 +1,48 @@
+{
+ "note": "Sig_sw = 371.2·Err_cr[Head] + 33.64·(WRMS−CLDS) 의 두 항 분해",
+ "setpoint": {
+  "tcr_head": 37.185
+ },
+ "rows": [
+  {
+   "case": "기준선 (냉각 없음)",
+   "tcr_head": 37.337,
+   "term_core": 56.6,
+   "term_skin": 29.8,
+   "sweat": 84.9,
+   "thl": 126.8,
+   "esk": 95.7,
+   "shl": 31.1
+  },
+  {
+   "case": "머리 냉각",
+   "tcr_head": 37.3,
+   "term_core": 42.8,
+   "term_skin": 30.2,
+   "sweat": 71.3,
+   "thl": 120.6,
+   "esk": 84.2,
+   "shl": 36.4
+  },
+  {
+   "case": "등 냉각",
+   "tcr_head": 37.333,
+   "term_core": 54.9,
+   "term_skin": 24.1,
+   "sweat": 76.6,
+   "thl": 126.6,
+   "esk": 89.3,
+   "shl": 37.3
+  },
+  {
+   "case": "등 + 가슴 (조끼)",
+   "tcr_head": 37.327,
+   "term_core": 52.7,
+   "term_skin": 18.5,
+   "sweat": 67.9,
+   "thl": 126.3,
+   "esk": 83.0,
+   "shl": 43.2
+  }
+ ]
+}
