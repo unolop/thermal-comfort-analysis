@@ -38,27 +38,31 @@ def run(names):
                 shl=sum(d[f'SHLsk{s}'][-1] for s in SEG),
                 esk=sum(d[f'Esk{s}'][-1] for s in SEG),
                 tsk_mean=float(d['TskMean'][-1]),
-                tsk_part=float(np.mean([d[f'Tsk{n}'][-1] for n in names])),
+                tsk_all={s: float(d[f'Tsk{s}'][-1]) for s in SEG},
+                tsk_part=float(np.mean([d[f'Tsk{n}'][-1] for n in names])) if names else float('nan'),
                 tcr=float(d['TcrPelvis'][-1]))
 
 
 ref = run([])
 print(f"기준선 — 전신 방열 {ref['thl']:.1f} W · 평균 피부온 {ref['tsk_mean']:.2f} ℃")
 print(f"냉각 = 공기 −{DT} ℃ + 풍속 +{DVA} m/s · 착의 {OUT['clo']} clo 유지 (벗기지 않음)\n")
-print(f"{'부위':<6}{'그 부위 피부온':>14}{'전신 평균':>11}{'전신 방열':>11}{'현열':>10}{'증발':>10}")
+print(f"{'부위':<6}{'그 부위 하강':>13}{'전신 평균':>11}{'전신 방열':>11}{'현열':>10}{'증발':>10}")
 
 rows = []
 for lab, names in PARTS:
     r = run(names)
     d_thl = r['thl'] - ref['thl']
+    base_part = float(np.mean([ref['tsk_all'][n] for n in names]))
     rows.append(dict(part=lab, segs=names,
                      part_tsk=round(r['tsk_part'], 2),
+                     base_part_tsk=round(base_part, 2),
+                     d_part_tsk=round(r['tsk_part'] - base_part, 2),
                      d_tsk_mean=round(r['tsk_mean'] - ref['tsk_mean'], 3),
                      d_thl=round(d_thl, 1),
                      d_shl=round(r['shl'] - ref['shl'], 1),
                      d_esk=round(r['esk'] - ref['esk'], 1),
                      d_tcr=round(r['tcr'] - ref['tcr'], 3)))
-    print(f"{lab:<6}{r['tsk_part']:>13.2f}℃{r['tsk_mean']-ref['tsk_mean']:>10.2f}℃"
+    print(f"{lab:<6}{r['tsk_part']-base_part:>+12.2f}℃{r['tsk_mean']-ref['tsk_mean']:>10.2f}℃"
           f"{d_thl:>+10.1f}W{r['shl']-ref['shl']:>+9.1f}W{r['esk']-ref['esk']:>+9.1f}W")
 
 # 참고용: 구판 thl.py 처럼 냉각 부위의 옷을 벗겼을 때의 머리 값 (차이의 출처를 남겨 둔다)

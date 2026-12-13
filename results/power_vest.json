@@ -1,0 +1,48 @@
+{
+ "sense_ai_mw": 5.6,
+ "items": [
+  {
+   "item": "서미스터 × 3 (어깨 · 옷깃 · 등 안쪽)",
+   "mw": 0.05,
+   "basis": "분압 샘플링 1 Hz — 품번 미확정"
+  },
+  {
+   "item": "IMU (6축, 50 Hz)",
+   "mw": 0.5,
+   "basis": "저전력 모드 통상치"
+  },
+  {
+   "item": "온습도 센서",
+   "mw": 0.05,
+   "basis": "1 Hz 샘플링"
+  },
+  {
+   "item": "MCU + AI 추론 (nRF52840, 5초 주기)",
+   "mw": 3.0,
+   "basis": "경량 모델 상시 대기 + 간헐 추론"
+  },
+  {
+   "item": "BLE 연결 유지 (저빈도)",
+   "mw": 2.0,
+   "basis": "connection interval 길게"
+  }
+ ],
+ "cool_avg_mw": 1089.1,
+ "ai_share_pct": 0.51,
+ "energy_wh": {
+  "manual": 0.6558,
+  "reactive": 0.6417,
+  "predictive": 0.4538,
+  "predictive_plus_ai": 0.4561
+ },
+ "commutes": {
+  "manual": 5.6,
+  "reactive": 5.8,
+  "predictive_plus_ai": 8.1
+ },
+ "peak_w": {
+  "manual": 3.58,
+  "reactive": 5.5,
+  "predictive": 3.08
+ }
+}
