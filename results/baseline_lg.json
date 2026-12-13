@@ -1,0 +1,158 @@
+{
+ "assumptions": {
+  "plate_area_m2": 0.002475,
+  "plate_dt_c": 6.0,
+  "coverage_neck": 0.0884,
+  "coverage_head": 0.0233,
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "clo": 0.3,
+   "par": 2.3,
+   "minutes": 20
+  }
+ },
+ "bare": {
+  "head": 35.84,
+  "neck": 35.86,
+  "thl": 126.8
+ },
+ "lg_plate": {
+  "head": 35.84,
+  "neck": 35.81,
+  "thl": 126.8
+ },
+ "rows": [
+  {
+   "case": "기준선 — 아무것도 안 함",
+   "head": 35.84,
+   "neck": 35.86,
+   "thl": 126.8,
+   "d_head_vs_lg": -0.0,
+   "d_thl_vs_lg": -0.0,
+   "d_head_vs_bare": 0.0,
+   "d_neck_vs_bare": 0.0
+  },
+  {
+   "case": "LG Plate 만 (목, 접촉 25 cm²)",
+   "head": 35.84,
+   "neck": 35.81,
+   "thl": 126.8,
+   "d_head_vs_lg": 0.0,
+   "d_thl_vs_lg": 0.0,
+   "d_head_vs_bare": 0.0,
+   "d_neck_vs_bare": -0.05
+  },
+  {
+   "case": "+ 송풍 (목, 국소 +1.2 m/s)",
+   "head": 35.84,
+   "neck": 35.58,
+   "thl": 126.8,
+   "d_head_vs_lg": -0.0,
+   "d_thl_vs_lg": 0.0,
+   "d_head_vs_bare": -0.0,
+   "d_neck_vs_bare": -0.28
+  },
+  {
+   "case": "+ 송풍 (머리, 국소 +1.2 m/s)",
+   "head": 35.62,
+   "neck": 35.81,
+   "thl": 126.3,
+   "d_head_vs_lg": -0.23,
+   "d_thl_vs_lg": -0.5,
+   "d_head_vs_bare": -0.23,
+   "d_neck_vs_bare": -0.05
+  },
+  {
+   "case": "+ 차양 (머리, 복사 −6 ℃)",
+   "head": 35.51,
+   "neck": 35.82,
+   "thl": 125.9,
+   "d_head_vs_lg": -0.33,
+   "d_thl_vs_lg": -0.8,
+   "d_head_vs_bare": -0.33,
+   "d_neck_vs_bare": -0.04
+  },
+  {
+   "case": "+ 송풍 + 차양 (머리)",
+   "head": 35.36,
+   "neck": 35.82,
+   "thl": 125.6,
+   "d_head_vs_lg": -0.49,
+   "d_thl_vs_lg": -1.1,
+   "d_head_vs_bare": -0.49,
+   "d_neck_vs_bare": -0.04
+  },
+  {
+   "case": "+ 냉풍 (머리, 공기 −6 ℃)",
+   "head": 35.48,
+   "neck": 35.81,
+   "thl": 122.2,
+   "d_head_vs_lg": -0.36,
+   "d_thl_vs_lg": -4.5,
+   "d_head_vs_bare": -0.36,
+   "d_neck_vs_bare": -0.05
+  },
+  {
+   "case": "+ 냉풍 + 송풍 (머리)",
+   "head": 34.83,
+   "neck": 35.83,
+   "thl": 120.6,
+   "d_head_vs_lg": -1.02,
+   "d_thl_vs_lg": -6.2,
+   "d_head_vs_bare": -1.02,
+   "d_neck_vs_bare": -0.03
+  },
+  {
+   "case": "+ 송풍 (머리, 맨살)",
+   "head": 35.09,
+   "neck": 35.82,
+   "thl": 125.0,
+   "d_head_vs_lg": -0.75,
+   "d_thl_vs_lg": -1.8,
+   "d_head_vs_bare": -0.75,
+   "d_neck_vs_bare": -0.03
+  },
+  {
+   "case": "+ 송풍 + 차양 (머리, 맨살)",
+   "head": 34.65,
+   "neck": 35.84,
+   "thl": 123.9,
+   "d_head_vs_lg": -1.19,
+   "d_thl_vs_lg": -2.9,
+   "d_head_vs_bare": -1.19,
+   "d_neck_vs_bare": -0.02
+  },
+  {
+   "case": "+ 냉풍 + 송풍 (머리, 맨살)",
+   "head": 33.69,
+   "neck": 35.87,
+   "thl": 117.5,
+   "d_head_vs_lg": -2.16,
+   "d_thl_vs_lg": -9.3,
+   "d_head_vs_bare": -2.16,
+   "d_neck_vs_bare": 0.01
+  },
+  {
+   "case": "[참고] Plate 를 머리에 (접촉 25 cm²)",
+   "head": 35.83,
+   "neck": 35.86,
+   "thl": 126.6,
+   "d_head_vs_lg": -0.02,
+   "d_thl_vs_lg": -0.1,
+   "d_head_vs_bare": -0.02,
+   "d_neck_vs_bare": 0.0
+  },
+  {
+   "case": "[참고] Plate 면적 4배 (목, 100 cm²)",
+   "head": 35.84,
+   "neck": 35.64,
+   "thl": 126.8,
+   "d_head_vs_lg": 0.0,
+   "d_thl_vs_lg": 0.0,
+   "d_head_vs_bare": 0.0,
+   "d_neck_vs_bare": -0.22
+  }
+ ]
+}
