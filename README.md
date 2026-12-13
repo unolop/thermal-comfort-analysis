@@ -31,10 +31,14 @@ Q&A 답과 그림은 [`notebooks/qa_answers.ipynb`](notebooks/qa_answers.ipynb) 
 | 냉방 요구율 — 몸 근처 30 ~ 31 ℃ 에서만 | 3 % | 99 % | [dorn EDA 노트북](notebooks/dorn_tartarini2022_eda.ipynb) |
 | 냉방 요구율 — Quintana (17명) | 6.5 % | 99.1 % | [quintana2021_eda.json](results/quintana2021_eda.json) |
 
-| 대안 (같은 요인) | AUC | 근거 |
+| 대안 (로지스틱 회귀 · `+ 착의 · 활동` 단계, 같은 모델 · 같은 입력) | AUC | 근거 |
 |---|---|---|
-| 공통 모델 (처음 보는 사용자, LOSO) | 0.736 | [dorn_tartarini2022_model.json](results/dorn_tartarini2022_model.json) |
+| 공통 모델 (처음 보는 사용자, LOSO) | 0.736 | [dorn_tartarini2022_model.json](results/dorn_tartarini2022_model.json) `ladder` |
 | 개인 모델 (자기 과거 70 % → 미래 30 %) | **0.812** | 〃 |
+
+위 두 줄은 개인화 효과만 떼어 보려고 **모델과 입력을 고정한 짝**임 — 최고 성능이 아님.
+세 모델 중 최고는 공통 **0.757** (그래디언트 부스팅 · `+ 추세`), 개인 **0.812** (로지스틱 · `+ 착의 · 활동`)
+([model_table](results/dorn_tartarini2022_model.json)). 개인화 이득은 모델에 따라 +0.05 ~ +0.08.
 
 **Q2 무엇으로 감지하나** — *근거: 실측 (Dorn) · Quintana 로 재현*
 착용부 바깥 공기 온도(몸 근처 온도)가 가장 큰 신호. 이 센서는 Dorn 에서 Fitbit 손목 밴드 화면 위쪽에 있었음.
@@ -49,7 +53,10 @@ Q&A 답과 그림은 [`notebooks/qa_answers.ipynb`](notebooks/qa_answers.ipynb) 
 | 활동 강도 (MET) | 자가보고 | 0.554 | +0.007 |
 | 심박만 (기준선 없이) | 손목 | 0.537 | — |
 
-근거 — [grid.log](results/grid.log) · [analyze.log](results/analyze.log). 누적: 웨어러블 온도 3개 0.558 → 0.697, 실내 환경 · 착의 · 활동 · 기류까지 0.716 ([roc2.log](results/roc2.log)). Quintana 모델도 웨어러블 온도 단계의 상승이 가장 큼 (새 사용자 +0.05, 개인 +0.17).
+근거 — [grid.log](results/grid.log) · [analyze.log](results/analyze.log). 누적: 웨어러블 온도 3개 0.558 → 0.697, 실내 환경 · 착의 · 활동 · 기류까지 0.716 ([roc2.log](results/roc2.log)). Quintana 모델도 웨어러블 온도 단계의 상승이 가장 큼 — 로지스틱 회귀 기준 새 사용자 +0.05, 개인 +0.17
+([quintana2021_model.json](results/quintana2021_model.json)). **다만 모델에 따라 폭이 크게 다름**:
+새 사용자 +0.02 ~ +0.07, 개인 +0.03 ~ +0.17. 개인 +0.17 은 기준선이 AUC 0.414 (무작위 이하) 라서
+커진 값이고 평가 사용자 13명 · SD 0.292 임 — 방향만 참고할 것.
 
 **Q3 체온을 추정할 수 있나** — *근거: 실측 (Dorn)*
 못 함 — 심박은 평균값 예측보다 나아지지 않음. 데이터에 심부 체온은 없어 대상은 손목 피부온 · 몸 근처 온도.
@@ -158,6 +165,11 @@ Q&A 답과 그림은 [`notebooks/qa_answers.ipynb`](notebooks/qa_answers.ipynb) 
 | 10 | Quintana 실외 응답이 소수에 몰림 · 기류 코드 불명 | 실내 · 실외 비교 9명뿐 | Q1 · Q2 재현 |
 | 11 | Dorn CSV 는 마지막 4주(531응답) 누락 · 기류 Yes/No 반전 | Q&A 스크립트는 CSV 사용 (반전은 AUC 에 영향 없음) | Q1 ~ Q3 · Q8 |
 | 12 | `fetch_data.sh` 기본 모드는 `main` 에서 받음 | 원본이 바뀌면 결과가 달라질 수 있음 (결과는 `57b68c9` 기준) | 재현성 |
+| 13 | 노트북 결과는 `run_all.sh` 가 만들지 않음 | `dorn_*_eda/model.json` · `quintana2021_*.json` 은 전체 데이터(425 MB) 받아 노트북을 수동 실행해야 재현됨 | Q1 모델 표 · Quintana 재현 |
+| 14 | 「몸 근처 30 ~ 31 ℃ 에서 3 ~ 99 %」 | 노트북 출력에만 있고 `results/` 에 저장되지 않음 | Q1 |
+| 15 | 신호 순위가 방법에 따라 다름 | 단독 AUC 기여는 몸 근처 온도(0.688) > 실내 환경 온도(0.651) 인데, 전체 모델 SHAP 은 반대 (t-env 0.101 > t-nb 0.063). 심박도 SHAP 0.050 으로 손목 피부온(0.046)보다 높음 — 「심박 기여 없음」은 단독 추가 기준의 결론임 | Q2 · Q3 |
+| 16 | PMV 대조 결과를 쓰지 않고 있음 | 6요소 표준 모델 PMV 의 F1 0.546 으로 7개 모델 중 최하위 (RDF 0.768) — Q8 의 근거로 쓸 수 있는데 README 에 없음 | Q8 |
+| 17 | 시뮬레이션 체격이 코호트 중앙값과 다름 | JOS-3 는 25세 · 172 cm · 68 kg 인데 실제 참가자 중앙값은 31.5세이고 여성 중앙값은 165 cm · 54 kg | Q4 ~ Q9 |
 ---
 
 ## 데이터셋

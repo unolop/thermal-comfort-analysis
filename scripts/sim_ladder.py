@@ -73,7 +73,8 @@ print(f"자동화 몫  ① → ②  {aut*1000:6.1f} mWh  ({100*aut/M['energy']:+
 print(f"예측 몫    ② → ③  {pred*1000:6.1f} mWh  ({100*pred/M['energy']:+.1f}%)  평균 {pred*60/TOTAL*1000:5.1f} mW")
 print(f"합계       ① → ③  {tot*1000:6.1f} mWh  ({100*tot/M['energy']:+.1f}%)  평균 {tot*60/TOTAL*1000:5.1f} mW")
 print(f"\n피크 전력  ①{M['peak']:.1f}W → ②{R['peak']:.1f}W → ③{P['peak']:.1f}W")
-print(f"예측부 소비 6.2 mW 대비 회수 배수: {tot*60/TOTAL*1000/6.2:.0f}배")
+print("주: 에너지 절감은 자동화(①→②) 몫이고 예측(②→③)은 에너지를 더 쓴다.")
+print("    합계 절감을 예측부 소비로 나눈 '회수 배수'는 자동화 몫을 예측에 귀속시키므로 쓰지 않는다.")
 json.dump({k:dict(energy=round(v['energy'],4),peak=round(v['peak'],2),
                   mean_tsk=round(v['mean_tsk'],3),commutes=round(v['commutes'],1),
                   u=[round(float(x),3) for x in v['u']],
