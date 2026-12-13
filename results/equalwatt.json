@@ -1,0 +1,82 @@
+{
+ "q_target_w": 4.0,
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20,
+  "dva_ms": 1.2,
+  "clo": "현실 착의 — 머리·목·팔 0, 몸통 0.45, 어깨·허벅지 0.35"
+ },
+ "baseline": {
+  "thl": 126.1,
+  "mean": 35.52
+ },
+ "rows": [
+  {
+   "case": "머리 (헤드셋)",
+   "segs": [
+    "Head"
+   ],
+   "dta_c": -1.6,
+   "q_local_w": 4.0,
+   "d_part_c": -0.95,
+   "d_mean_c": -0.01,
+   "d_body_w": -3.5,
+   "feasible": true
+  },
+  {
+   "case": "목 (LG 현행 위치)",
+   "segs": [
+    "Neck"
+   ],
+   "dta_c": -12.7,
+   "q_local_w": 4.0,
+   "d_part_c": -3.06,
+   "d_mean_c": -0.03,
+   "d_body_w": 0.2,
+   "feasible": true
+  },
+  {
+   "case": "등 + 가슴 (조끼)",
+   "segs": [
+    "Back",
+    "Chest"
+   ],
+   "dta_c": -3.0,
+   "q_local_w": 4.0,
+   "d_part_c": -0.62,
+   "d_mean_c": -0.1,
+   "d_body_w": -0.5,
+   "feasible": true
+  },
+  {
+   "case": "등만",
+   "segs": [
+    "Back"
+   ],
+   "dta_c": -5.8,
+   "q_local_w": 4.0,
+   "d_part_c": -1.24,
+   "d_mean_c": -0.08,
+   "d_body_w": -0.3,
+   "feasible": true
+  },
+  {
+   "case": "허벅지",
+   "segs": [
+    "LThigh",
+    "RThigh"
+   ],
+   "dta_c": -0.4,
+   "q_local_w": 4.0,
+   "d_part_c": -0.32,
+   "d_mean_c": -0.06,
+   "d_body_w": 1.0,
+   "feasible": true
+  }
+ ]
+}
