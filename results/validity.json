@@ -1,0 +1,194 @@
+{
+ "A_timestep": {
+  "60s": {
+   "head_whole_body_W": -10.84,
+   "head_skin_C": -2.71
+  },
+  "10s": {
+   "head_whole_body_W": -10.56,
+   "head_skin_C": -2.71
+  }
+ },
+ "A_baseline": {
+  "head_skin": 35.84,
+  "mean_skin": 35.55,
+  "core": 37.34
+ },
+ "B_q4_sensitivity": {
+  "기본": {
+   "head_per_w": -1.11,
+   "lowest_other": "등 -0.08",
+   "head_skin_head_cool": -2.71,
+   "max_other_head_skin": 0.06,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "냉각 ×0.5": {
+   "head_per_w": -0.94,
+   "lowest_other": "등 -0.06",
+   "head_skin_head_cool": -1.23,
+   "max_other_head_skin": 0.03,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "냉각 ×1.5": {
+   "head_per_w": -1.35,
+   "lowest_other": "등 -0.12",
+   "head_skin_head_cool": -4.61,
+   "max_other_head_skin": 0.09,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "외기 30 ℃": {
+   "head_per_w": -2.22,
+   "lowest_other": "등 -0.37",
+   "head_skin_head_cool": -3.84,
+   "max_other_head_skin": 0.07,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "외기 36 ℃": {
+   "head_per_w": -0.74,
+   "lowest_other": "등 +0.15",
+   "head_skin_head_cool": -1.8,
+   "max_other_head_skin": 0.04,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "습도 80 %": {
+   "head_per_w": -0.99,
+   "lowest_other": "가슴 +0.10",
+   "head_skin_head_cool": -2.53,
+   "max_other_head_skin": 0.06,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "여성 160 cm 55 kg": {
+   "head_per_w": -1.03,
+   "lowest_other": "등 -0.03",
+   "head_skin_head_cool": -2.57,
+   "max_other_head_skin": 0.05,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "남성 60세": {
+   "head_per_w": -1.65,
+   "lowest_other": "등 +0.03",
+   "head_skin_head_cool": -3.41,
+   "max_other_head_skin": 0.06,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "10분": {
+   "head_per_w": -1.28,
+   "lowest_other": "등 -0.38",
+   "head_skin_head_cool": -2.62,
+   "max_other_head_skin": 0.06,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "40분": {
+   "head_per_w": -0.4,
+   "lowest_other": "허벅지 +0.07",
+   "head_skin_head_cool": -2.24,
+   "max_other_head_skin": 0.04,
+   "q4a_holds": true,
+   "q4b_holds": true
+  },
+  "맨살 기준선": {
+   "head_per_w": -1.17,
+   "lowest_other": "등 -0.07",
+   "head_skin_head_cool": -2.55,
+   "max_other_head_skin": 0.05,
+   "q4a_holds": true,
+   "q4b_holds": true
+  }
+ },
+ "C_q5_magnitude": {
+  "송풍 (m/s)": {
+   "+0.6": -0.34,
+   "+1.2": -0.59,
+   "+2.0": -0.85
+  },
+  "냉풍 (℃)": {
+   "−3": -0.24,
+   "−6": -0.5,
+   "−9": -0.77
+  },
+  "차양 (℃)": {
+   "−3": -0.23,
+   "−6": -0.46,
+   "−9": -0.71
+  },
+  "combination": {
+   "x0.5": {
+    "single_sum": -0.59,
+    "combined": -0.83,
+    "ratio": 1.41
+   },
+   "x1.0": {
+    "single_sum": -1.09,
+    "combined": -2.0,
+    "ratio": 1.84
+   },
+   "x1.5": {
+    "single_sum": -1.56,
+    "combined": -3.53,
+    "ratio": 2.27
+   }
+  }
+ },
+ "D_q6_sensitivity": {
+  "30": {
+   "manual": [
+    0.552,
+    3.01
+   ],
+   "reactive": [
+    0.458,
+    5.5
+   ],
+   "predictive": [
+    0.448,
+    3.03
+   ],
+   "automation_saves": true,
+   "prediction_lowers_peak": true,
+   "prediction_costs_energy": false
+  },
+  "33": {
+   "manual": [
+    0.73,
+    3.98
+   ],
+   "reactive": [
+    0.55,
+    5.5
+   ],
+   "predictive": [
+    0.594,
+    3.43
+   ],
+   "automation_saves": true,
+   "prediction_lowers_peak": true,
+   "prediction_costs_energy": true
+  },
+  "36": {
+   "manual": [
+    0.94,
+    5.13
+   ],
+   "reactive": [
+    0.825,
+    5.5
+   ],
+   "predictive": [
+    0.756,
+    4.77
+   ],
+   "automation_saves": true,
+   "prediction_lowers_peak": true,
+   "prediction_costs_energy": false
+  }
+ }
+}
