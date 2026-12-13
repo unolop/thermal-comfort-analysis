@@ -16,7 +16,7 @@ names = {x.name for x in fm.fontManager.ttflist}
 plt.rcParams['font.family'] = next((n for n in ('Noto Sans CJK KR', 'Noto Sans CJK JP', 'Noto Sans KR', 'NanumGothic', 'Malgun Gothic') if n in names), 'sans-serif')
 plt.rcParams['axes.unicode_minus'] = False
 
-INK, INK2, MUTED, GRID, SURF = '#0b0b0b', '#52514e', '#898781', '#e1e0d9', '#fcfcfb'
+INK, INK2, MUTED, GRID, SURF = '#0b0b0b', '#52514e', '#898781', '#e1e0d9', '#ffffff'
 # (이름, 공기 Δ, 복사 Δ, 풍속 Δ, 색) — 범주 슬롯 1~5 고정 순서, 기준선은 회색
 METHODS = [('기준 (맨살, 냉각 없음)', 0, 0, 0, '#a8a7a0'),
            ('송풍 +1.2 m/s', 0, 0, 1.2, '#2a78d6'),
