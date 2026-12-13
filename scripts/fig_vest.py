@@ -46,6 +46,10 @@ for i,(b,v) in enumerate(zip(bars,vals)):
     if i: a2.text(i,v-0.12,f"{v-b0:+.2f}",ha="center",fontsize=8.5,color="white",
                   fontweight="bold",zorder=4)
 a2.axhline(b0,color=GY,lw=1.1,ls="--",zorder=1)
+a2.annotate("‘조끼 전도만’ 은 피복률 근사값 —\n접촉 전도를 제대로 풀면 32.76 ℃ (−1.96), 패널 ③",
+            xy=(2,vals[2]-0.04),xytext=(2.62,33.19),fontsize=7.8,color=RD,ha="center",va="top",
+            arrowprops=dict(arrowstyle="->",color=RD,lw=0.9),zorder=6,
+            bbox=dict(boxstyle="round,pad=0.3",fc="white",ec=RD,lw=0.7,alpha=.96))
 a2.set_xticks(range(len(labs))); a2.set_xticklabels(labs,fontsize=8.5)
 a2.set_ylim(32.9,35.1); a2.set_ylabel("등 피부온 (℃)",fontsize=10)
 a2.set_title("② 무엇으로 식히나\nLG Plate 는 등을 전혀 못 건드린다",
@@ -56,23 +60,46 @@ a2.grid(axis="y",color=LINE,lw=0.6,alpha=.7,zorder=0)
 sw=vest["area_sweep"]
 xs=[s["area_cm2"] for s in sw]; dt=[-s["d_back"] for s in sw]
 thl=[s["thl"] for s in sw]
-a3.plot(xs,dt,"-o",color=OR,lw=2.2,ms=6,zorder=3,markeredgecolor="white",markeredgewidth=1.2,
-        label="등 피부온 하강 (℃)")
-a3.set_xscale("log"); a3.set_xticks(xs)
-a3.set_xticklabels([str(x) for x in xs],fontsize=8.5)
-a3.set_xlabel("전도 접촉 면적 (cm², 로그 눈금)",fontsize=10)
-a3.set_ylabel("등 피부온 하강 (℃)",fontsize=10,color=OR)
+# ③ 접촉 전도를 제대로 푼 결과 (results/contact.json) — 피복률 근사는 국소 냉각을 10배 과소평가했다
+ct=json.load(open(os.path.join(R,"contact.json")))
+BASE={"등":34.72,"목":35.86}
+def pick(part,area):
+    return [r for r in ct["rows"] if r["part"]==part and abs(r["area_cm2"]-area)<1]
+HS=[20,50,100,150]
+SER=[("등 200 cm² (조끼)","등 (조끼)",200,OR,"-o"),
+     ("등 400 cm² (조끼)","등 (조끼)",400,"#E8B27A","-o"),
+     ("목 25 cm² (LG Plate)","목 (LG Plate)",24.75,RD,":s")]
+CAP=6.3
+for lab,part,area,c,st in SER:
+    rs=pick(part,area)
+    base=BASE["등" if part.startswith("등") else "목"]
+    dd=[base-r["tsk"] for r in rs]
+    hs=[h for h,v in zip(HS,dd) if v<=CAP]; vv=[v for v in dd if v<=CAP]
+    a3.plot(hs,vv,st,color=c,lw=2.0,ms=5.5,zorder=4,
+            markeredgecolor="white",markeredgewidth=1.0,label=lab)
+    if len(vv)<len(dd):   # 축 밖으로 나간 구간은 점선으로만 방향 표시
+        a3.plot([hs[-1],HS[len(dd)-1]],[vv[-1],CAP],":",color=c,lw=1.6,zorder=4)
+a3.axhspan(1.0,4.0,color="#F1F8F3",zorder=0)
+a3.text(14,3.88,"쓸 만한 범위 1~4 ℃",fontsize=8,color=GN,va="top")
+a3.annotate("400 cm² · $h_c$ 150 → 피부 18.9 ℃\n동상 위험, 사용 불가",xy=(148,CAP-0.08),
+            xytext=(26,6.22),fontsize=7.8,color=RD,ha="left",va="top",zorder=6,
+            bbox=dict(boxstyle="round,pad=0.3",fc="white",ec=RD,lw=0.7,alpha=.96),
+            arrowprops=dict(arrowstyle="->",color=RD,lw=0.9))
+a3.set_xticks(HS); a3.set_xticklabels([str(h) for h in HS],fontsize=8.5)
+a3.set_xlabel("피부–냉각판 접촉 전도계수 $h_c$ (W/m²K)",fontsize=10)
+a3.set_ylabel("해당 부위 피부온 하강 (℃)",fontsize=10,color=OR)
 a3.tick_params(axis="y",colors=OR)
-a3.set_ylim(0,1.45)
+a3.set_ylim(0,6.3); a3.set_xlim(10,165)
+a3.legend(fontsize=8.2,loc="lower right",framealpha=.95,edgecolor=LINE)
 a3b=a3.twinx()
-a3b.plot(xs,thl,"-s",color=BL,lw=1.8,ms=5,zorder=3,markeredgecolor="white",markeredgewidth=1.0)
-a3b.set_ylabel("전신 방열 (W)",fontsize=10,color=BL); a3b.tick_params(axis="y",colors=BL)
-a3b.set_ylim(120,130)
-a3.axvline(24.75,color=RD,lw=1.2,ls=":",zorder=1)
-a3.text(26,1.33,"LG Plate\n25 cm²",fontsize=8.5,color=RD,va="top")
-a3.set_title("③ 전도는 면적으로 해결되나\n국소는 내려가도 전신 방열은 그대로",
+for lab,part,area,c,st in SER:
+    rs=pick(part,area)
+    a3b.plot(HS,[r["d_thl"] for r in rs],"--",color=c,lw=1.2,alpha=.55,zorder=2)
+a3b.set_ylabel("전신 방열 변화 (W, 점선)",fontsize=10,color=BL); a3b.tick_params(axis="y",colors=BL)
+a3b.set_ylim(-6.5,1.0); a3b.axhline(0,color=BL,lw=0.8,alpha=.4)
+a3.set_title("③ 전도를 제대로 풀면 국소는 충분히 내려간다\n— 그래도 전신 방열은 −0.2 W 뿐",
              fontsize=11.5,fontweight="bold",color=OR,loc="left",pad=10)
-a3.grid(color=LINE,lw=0.6,alpha=.7,zorder=0)
+a3.grid(color=LINE,lw=0.6,alpha=.7,zorder=1)
 
 for ax in (a1,a2,a3,a3b):
     for s in ("top","right"): ax.spines[s].set_visible(False)
@@ -80,7 +107,8 @@ a3b.spines["right"].set_visible(True); a3b.spines["right"].set_color(BL)
 
 fig.text(0.006,0.012,
  "JOS-3 v0.5.0 · 실외 33 ℃ · RH 60 % · 보행 PAR 2.3 · 착의 0.3 clo · 20분 (①은 30분 추적) · 가상 1인 (25세 남성 172 cm 68 kg). "
- "전도는 JOS-3 에 입력이 없어 피복률 근사임.\n재현 — scripts/sim_onset.py · scripts/sim_vest.py · github.com/unolop/thermal-comfort-analysis",
+ "①② 의 전도는 피복률 근사 · ③ 은 접촉 전도를 등가 작용온도로 반복 계산한 값 (냉각판 28 ℃ 고정).\n"
+ "재현 — scripts/sim_onset.py · sim_vest.py · sim_contact.py · github.com/unolop/thermal-comfort-analysis",
  fontsize=8.2,color=GY,va="bottom",linespacing=1.5)
 fig.subplots_adjust(left=0.062,right=0.955,top=0.84,bottom=0.235)
 out=os.path.join(os.path.dirname(__file__),"..","figures","fig_vest.png")

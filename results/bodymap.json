@@ -1,0 +1,160 @@
+{
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "clo": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20,
+  "dt_air_c": -6.0,
+  "dva_ms": 1.2,
+  "clothing": "냉각 부위 포함 전 분절 0.3 clo 유지"
+ },
+ "baseline": {
+  "thl": 126.8,
+  "tsk_mean": 35.55
+ },
+ "rows": [
+  {
+   "part": "머리",
+   "segs": [
+    "Head"
+   ],
+   "part_tsk": 34.83,
+   "d_tsk_mean": 0.003,
+   "d_thl": -6.2,
+   "d_shl": 5.3,
+   "d_esk": -11.5,
+   "d_tcr": -0.006
+  },
+  {
+   "part": "목",
+   "segs": [
+    "Neck"
+   ],
+   "part_tsk": 34.99,
+   "d_tsk_mean": -0.009,
+   "d_thl": 0.1,
+   "d_shl": 1.3,
+   "d_esk": -1.2,
+   "d_tcr": -0.003
+  },
+  {
+   "part": "가슴",
+   "segs": [
+    "Chest"
+   ],
+   "part_tsk": 33.69,
+   "d_tsk_mean": -0.091,
+   "d_thl": -0.1,
+   "d_shl": 6.1,
+   "d_esk": -6.2,
+   "d_tcr": -0.003
+  },
+  {
+   "part": "등",
+   "segs": [
+    "Back"
+   ],
+   "part_tsk": 33.19,
+   "d_tsk_mean": -0.1,
+   "d_thl": -0.2,
+   "d_shl": 6.2,
+   "d_esk": -6.4,
+   "d_tcr": -0.001
+  },
+  {
+   "part": "골반",
+   "segs": [
+    "Pelvis"
+   ],
+   "part_tsk": 35.15,
+   "d_tsk_mean": -0.06,
+   "d_thl": 3.7,
+   "d_shl": 9.7,
+   "d_esk": -6.0,
+   "d_tcr": -0.014
+  },
+  {
+   "part": "어깨",
+   "segs": [
+    "LShoulder",
+    "RShoulder"
+   ],
+   "part_tsk": 34.2,
+   "d_tsk_mean": -0.086,
+   "d_thl": 1.7,
+   "d_shl": 8.2,
+   "d_esk": -6.5,
+   "d_tcr": -0.015
+  },
+  {
+   "part": "팔",
+   "segs": [
+    "LArm",
+    "RArm"
+   ],
+   "part_tsk": 34.61,
+   "d_tsk_mean": -0.084,
+   "d_thl": 1.6,
+   "d_shl": 5.3,
+   "d_esk": -3.7,
+   "d_tcr": -0.007
+  },
+  {
+   "part": "손",
+   "segs": [
+    "LHand",
+    "RHand"
+   ],
+   "part_tsk": 35.56,
+   "d_tsk_mean": -0.04,
+   "d_thl": 0.5,
+   "d_shl": 5.1,
+   "d_esk": -4.6,
+   "d_tcr": -0.003
+  },
+  {
+   "part": "허벅지",
+   "segs": [
+    "LThigh",
+    "RThigh"
+   ],
+   "part_tsk": 34.28,
+   "d_tsk_mean": -0.241,
+   "d_thl": 3.4,
+   "d_shl": 15.6,
+   "d_esk": -12.2,
+   "d_tcr": -0.025
+  },
+  {
+   "part": "종아리",
+   "segs": [
+    "LLeg",
+    "RLeg"
+   ],
+   "part_tsk": 34.4,
+   "d_tsk_mean": -0.181,
+   "d_thl": 2.4,
+   "d_shl": 8.2,
+   "d_esk": -5.8,
+   "d_tcr": -0.01
+  },
+  {
+   "part": "발",
+   "segs": [
+    "LFoot",
+    "RFoot"
+   ],
+   "part_tsk": 35.64,
+   "d_tsk_mean": -0.077,
+   "d_thl": 1.0,
+   "d_shl": 4.4,
+   "d_esk": -3.4,
+   "d_tcr": -0.006
+  }
+ ],
+ "legacy_bare_head_d_thl": -9.2
+}
