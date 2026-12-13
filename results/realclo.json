@@ -1,0 +1,135 @@
+{
+ "clo_real": [
+  0.0,
+  0.0,
+  0.45,
+  0.45,
+  0.45,
+  0.35,
+  0.0,
+  0.0,
+  0.35,
+  0.0,
+  0.0,
+  0.35,
+  0.0,
+  0.2,
+  0.35,
+  0.0,
+  0.2
+ ],
+ "seg": [
+  "Head",
+  "Neck",
+  "Chest",
+  "Back",
+  "Pelvis",
+  "LShoulder",
+  "LArm",
+  "LHand",
+  "RShoulder",
+  "RArm",
+  "RHand",
+  "LThigh",
+  "LLeg",
+  "LFoot",
+  "RThigh",
+  "RLeg",
+  "RFoot"
+ ],
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20
+ },
+ "results": {
+  "균일 0.3 clo (지금까지의 비교)": {
+   "baseline": {
+    "head": 35.84,
+    "back": 34.72,
+    "thl": 126.8,
+    "sweat": 84.9
+   },
+   "rows": [
+    {
+     "case": "머리 냉풍 + 송풍 (헤드셋)",
+     "track": "Head",
+     "d_part": -1.02,
+     "d_mean": 0.0,
+     "d_thl": -6.2,
+     "d_sweat": -13.6
+    },
+    {
+     "case": "머리 + 목 (헤드셋 + 넥밴드)",
+     "track": "Head",
+     "d_part": -1.02,
+     "d_mean": -0.01,
+     "d_thl": -6.2,
+     "d_sweat": -15.3
+    },
+    {
+     "case": "목만 (LG 현행 위치)",
+     "track": "Neck",
+     "d_part": -0.87,
+     "d_mean": -0.01,
+     "d_thl": 0.1,
+     "d_sweat": -1.7
+    },
+    {
+     "case": "등 + 가슴 (조끼)",
+     "track": "Back",
+     "d_part": -1.51,
+     "d_mean": -0.19,
+     "d_thl": -0.5,
+     "d_sweat": -17.0
+    }
+   ]
+  },
+  "현실 착의 (머리 맨살 · 몸통 0.45)": {
+   "baseline": {
+    "head": 35.67,
+    "back": 34.86,
+    "thl": 126.1,
+    "sweat": 79.9
+   },
+   "rows": [
+    {
+     "case": "머리 냉풍 + 송풍 (헤드셋)",
+     "track": "Head",
+     "d_part": -2.03,
+     "d_mean": -0.0,
+     "d_thl": -9.3,
+     "d_sweat": -21.6
+    },
+    {
+     "case": "머리 + 목 (헤드셋 + 넥밴드)",
+     "track": "Head",
+     "d_part": -2.06,
+     "d_mean": -0.02,
+     "d_thl": -9.5,
+     "d_sweat": -24.7
+    },
+    {
+     "case": "목만 (LG 현행 위치)",
+     "track": "Neck",
+     "d_part": -1.67,
+     "d_mean": -0.02,
+     "d_thl": 0.1,
+     "d_sweat": -2.9
+    },
+    {
+     "case": "등 + 가슴 (조끼)",
+     "track": "Back",
+     "d_part": -1.24,
+     "d_mean": -0.17,
+     "d_thl": -0.9,
+     "d_sweat": -15.3
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "definitions": {
+  "A_cool": "냉각을 건 분절들의 체표면적 합 (m²)",
+  "Q_local": "냉각을 건 분절에서 더 빠져나간 열 = Δ(현열+증발) (W)",
+  "dT_part": "그 부위 피부온 하강 (℃)",
+  "dQ_body": "전신 피부 방열 변화 (W)",
+  "c_per_m2": "ΔT_part / A_cool",
+  "c_per_w": "ΔT_part / Q_local",
+  "transfer": "ΔQ_body / Q_local"
+ },
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20,
+  "dt_air_c": -6.0,
+  "dva_ms": 1.2,
+  "clo": "현실 착의 — 머리·목·팔 0, 몸통 0.45, 어깨·허벅지 0.35"
+ },
+ "bsa_m2": {
+  "Head": 0.1062,
+  "Neck": 0.028,
+  "Chest": 0.1689,
+  "Back": 0.1554,
+  "Pelvis": 0.2133,
+  "LShoulder": 0.0927,
+  "LArm": 0.0608,
+  "LHand": 0.0483,
+  "RShoulder": 0.0927,
+  "RArm": 0.0608,
+  "RHand": 0.0483,
+  "LThigh": 0.2017,
+  "LLeg": 0.1081,
+  "LFoot": 0.0541,
+  "RThigh": 0.2017,
+  "RLeg": 0.1081,
+  "RFoot": 0.0541
+ },
+ "baseline": {
+  "thl": 126.1
+ },
+ "rows": [
+  {
+   "case": "머리 (헤드셋)",
+   "segs": [
+    "Head"
+   ],
+   "a_cool_m2": 0.106,
+   "d_part_c": -2.03,
+   "q_local_w": 7.3,
+   "d_body_w": -9.3,
+   "c_per_m2": -19.1,
+   "c_per_w": -0.279,
+   "transfer": -1.28
+  },
+  {
+   "case": "머리 + 목",
+   "segs": [
+    "Head",
+    "Neck"
+   ],
+   "a_cool_m2": 0.134,
+   "d_part_c": -1.93,
+   "q_local_w": 9.1,
+   "d_body_w": -9.5,
+   "c_per_m2": -14.4,
+   "c_per_w": -0.212,
+   "transfer": -1.04
+  },
+  {
+   "case": "목 (LG 현행 위치)",
+   "segs": [
+    "Neck"
+   ],
+   "a_cool_m2": 0.028,
+   "d_part_c": -1.67,
+   "q_local_w": 2.4,
+   "d_body_w": 0.1,
+   "c_per_m2": -59.8,
+   "c_per_w": -0.703,
+   "transfer": 0.05
+  },
+  {
+   "case": "등 + 가슴 (조끼)",
+   "segs": [
+    "Back",
+    "Chest"
+   ],
+   "a_cool_m2": 0.324,
+   "d_part_c": -1.11,
+   "q_local_w": 6.9,
+   "d_body_w": -0.9,
+   "c_per_m2": -3.4,
+   "c_per_w": -0.162,
+   "transfer": -0.12
+  },
+  {
+   "case": "등만",
+   "segs": [
+    "Back"
+   ],
+   "a_cool_m2": 0.155,
+   "d_part_c": -1.28,
+   "q_local_w": 4.1,
+   "d_body_w": -0.3,
+   "c_per_m2": -8.2,
+   "c_per_w": -0.311,
+   "transfer": -0.08
+  }
+ ]
+}
