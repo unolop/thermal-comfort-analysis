@@ -1,0 +1,134 @@
+{
+ "plate_c": 28.0,
+ "outdoor": {
+  "ta": 33.0,
+  "rh": 60.0,
+  "va": 0.3,
+  "clo": 0.3,
+  "par": 2.3
+ },
+ "minutes": 20,
+ "baseline_thl": 126.8,
+ "rows": [
+  {
+   "part": "목 (LG Plate)",
+   "area_cm2": 24.75,
+   "h_c": 20,
+   "dT_equiv": -1.8,
+   "tsk": 35.68,
+   "thl": 126.8,
+   "d_thl": 0.0,
+   "coverage": 0.088
+  },
+  {
+   "part": "목 (LG Plate)",
+   "area_cm2": 24.75,
+   "h_c": 50,
+   "dT_equiv": -4.6,
+   "tsk": 35.38,
+   "thl": 126.8,
+   "d_thl": 0.0,
+   "coverage": 0.088
+  },
+  {
+   "part": "목 (LG Plate)",
+   "area_cm2": 24.75,
+   "h_c": 100,
+   "dT_equiv": -8.8,
+   "tsk": 34.92,
+   "thl": 126.8,
+   "d_thl": 0.1,
+   "coverage": 0.088
+  },
+  {
+   "part": "목 (LG Plate)",
+   "area_cm2": 24.75,
+   "h_c": 150,
+   "dT_equiv": -12.6,
+   "tsk": 34.48,
+   "thl": 126.9,
+   "d_thl": 0.1,
+   "coverage": 0.088
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 200,
+   "h_c": 20,
+   "dT_equiv": -2.1,
+   "tsk": 34.31,
+   "thl": 126.7,
+   "d_thl": -0.1,
+   "coverage": 0.129
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 200,
+   "h_c": 50,
+   "dT_equiv": -5.0,
+   "tsk": 33.71,
+   "thl": 126.6,
+   "d_thl": -0.1,
+   "coverage": 0.129
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 200,
+   "h_c": 100,
+   "dT_equiv": -9.1,
+   "tsk": 32.76,
+   "thl": 126.5,
+   "d_thl": -0.2,
+   "coverage": 0.129
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 200,
+   "h_c": 150,
+   "dT_equiv": -14.0,
+   "tsk": 31.51,
+   "thl": 126.4,
+   "d_thl": -0.4,
+   "coverage": 0.129
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 400,
+   "h_c": 20,
+   "dT_equiv": -4.0,
+   "tsk": 33.92,
+   "thl": 126.6,
+   "d_thl": -0.1,
+   "coverage": 0.257
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 400,
+   "h_c": 50,
+   "dT_equiv": -9.0,
+   "tsk": 32.78,
+   "thl": 126.5,
+   "d_thl": -0.2,
+   "coverage": 0.257
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 400,
+   "h_c": 100,
+   "dT_equiv": -21.0,
+   "tsk": 29.46,
+   "thl": 125.9,
+   "d_thl": -0.9,
+   "coverage": 0.257
+  },
+  {
+   "part": "등 (조끼)",
+   "area_cm2": 400,
+   "h_c": 150,
+   "dT_equiv": -48.2,
+   "tsk": 18.92,
+   "thl": 121.1,
+   "d_thl": -5.7,
+   "coverage": 0.257
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "th_c": 40.0,
+ "note": "데이터시트 역산 · 실측 아님",
+ "rows": [
+  {
+   "module": "TEC1-12706 (40×40 mm · LG Plate 급)",
+   "plate_c": 34,
+   "dT": 6.0,
+   "current_a": 0.51,
+   "qc_w": 4.08,
+   "p_w": 0.6,
+   "cop": 6.75
+  },
+  {
+   "module": "TEC1-12706 (40×40 mm · LG Plate 급)",
+   "plate_c": 30,
+   "dT": 10.0,
+   "current_a": 0.85,
+   "qc_w": 6.38,
+   "p_w": 1.68,
+   "cop": 3.8
+  },
+  {
+   "module": "TEC1-12706 (40×40 mm · LG Plate 급)",
+   "plate_c": 28,
+   "dT": 12.0,
+   "current_a": 1.02,
+   "qc_w": 7.4,
+   "p_w": 2.41,
+   "cop": 3.07
+  },
+  {
+   "module": "TEC1-12706 (40×40 mm · LG Plate 급)",
+   "plate_c": 26,
+   "dT": 14.0,
+   "current_a": 1.2,
+   "qc_w": 8.47,
+   "p_w": 3.33,
+   "cop": 2.54
+  },
+  {
+   "module": "CP60240 (20×20 mm · 조끼용)",
+   "plate_c": 34,
+   "dT": 6.0,
+   "current_a": 0.47,
+   "qc_w": 0.98,
+   "p_w": 0.14,
+   "cop": 6.75
+  },
+  {
+   "module": "CP60240 (20×20 mm · 조끼용)",
+   "plate_c": 30,
+   "dT": 10.0,
+   "current_a": 0.8,
+   "qc_w": 1.59,
+   "p_w": 0.42,
+   "cop": 3.8
+  },
+  {
+   "module": "CP60240 (20×20 mm · 조끼용)",
+   "plate_c": 28,
+   "dT": 12.0,
+   "current_a": 0.96,
+   "qc_w": 1.84,
+   "p_w": 0.6,
+   "cop": 3.07
+  },
+  {
+   "module": "CP60240 (20×20 mm · 조끼용)",
+   "plate_c": 26,
+   "dT": 14.0,
+   "current_a": 1.12,
+   "qc_w": 2.08,
+   "p_w": 0.82,
+   "cop": 2.54
+  }
+ ]
+}
