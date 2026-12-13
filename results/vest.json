@@ -1,0 +1,165 @@
+{
+ "setup": {
+  "outdoor": {
+   "ta": 33.0,
+   "rh": 60.0,
+   "va": 0.3,
+   "clo": 0.3,
+   "par": 2.3
+  },
+  "minutes": 20,
+  "plate_dt_c": 6.0,
+  "bsa_cm2": {
+   "Head": 1062,
+   "Neck": 280,
+   "Chest": 1689,
+   "Back": 1554,
+   "Pelvis": 2133,
+   "LShoulder": 927,
+   "LArm": 608,
+   "LHand": 483,
+   "RShoulder": 927,
+   "RArm": 608,
+   "RHand": 483,
+   "LThigh": 2017,
+   "LLeg": 1081,
+   "LFoot": 541,
+   "RThigh": 2017,
+   "RLeg": 1081,
+   "RFoot": 541
+  }
+ },
+ "bare": {
+  "back": 34.72,
+  "chest": 34.94,
+  "mean": 35.55,
+  "thl": 126.8
+ },
+ "lg_plate": {
+  "thl": 126.8,
+  "neck": 35.81
+ },
+ "cases": [
+  {
+   "case": "아무것도 안 함",
+   "back": 34.72,
+   "chest": 34.94,
+   "mean": 35.55,
+   "thl": 126.8,
+   "d_thl_vs_lg": -0.0,
+   "d_back_vs_bare": 0.0,
+   "d_mean_vs_bare": 0.0
+  },
+  {
+   "case": "LG Plate (목 25 cm²)",
+   "back": 34.72,
+   "chest": 34.94,
+   "mean": 35.55,
+   "thl": 126.8,
+   "d_thl_vs_lg": 0.0,
+   "d_back_vs_bare": 0.0,
+   "d_mean_vs_bare": -0.0
+  },
+  {
+   "case": "조끼 전도만 (등+가슴 각 200 cm²)",
+   "back": 34.58,
+   "chest": 34.85,
+   "mean": 35.53,
+   "thl": 126.7,
+   "d_thl_vs_lg": -0.1,
+   "d_back_vs_bare": -0.14,
+   "d_mean_vs_bare": -0.02
+  },
+  {
+   "case": "조끼 송풍만 (등+가슴 +1.2 m/s)",
+   "back": 34.5,
+   "chest": 34.68,
+   "mean": 35.51,
+   "thl": 126.6,
+   "d_thl_vs_lg": -0.1,
+   "d_back_vs_bare": -0.22,
+   "d_mean_vs_bare": -0.04
+  },
+  {
+   "case": "조끼 전도+송풍",
+   "back": 34.31,
+   "chest": 34.54,
+   "mean": 35.49,
+   "thl": 126.6,
+   "d_thl_vs_lg": -0.2,
+   "d_back_vs_bare": -0.41,
+   "d_mean_vs_bare": -0.06
+  },
+  {
+   "case": "조끼 냉풍+송풍 (등+가슴)",
+   "back": 33.21,
+   "chest": 33.75,
+   "mean": 35.36,
+   "thl": 126.3,
+   "d_thl_vs_lg": -0.5,
+   "d_back_vs_bare": -1.51,
+   "d_mean_vs_bare": -0.19
+  },
+  {
+   "case": "조끼 냉풍+송풍 (등만)",
+   "back": 33.19,
+   "chest": 35.03,
+   "mean": 35.45,
+   "thl": 126.6,
+   "d_thl_vs_lg": -0.2,
+   "d_back_vs_bare": -1.53,
+   "d_mean_vs_bare": -0.1
+  }
+ ],
+ "area_sweep": [
+  {
+   "area_cm2": 25,
+   "coverage": 0.016,
+   "back": 34.7,
+   "d_back": -0.02,
+   "thl": 126.8
+  },
+  {
+   "area_cm2": 50,
+   "coverage": 0.032,
+   "back": 34.68,
+   "d_back": -0.04,
+   "thl": 126.8
+  },
+  {
+   "area_cm2": 100,
+   "coverage": 0.064,
+   "back": 34.64,
+   "d_back": -0.07,
+   "thl": 126.7
+  },
+  {
+   "area_cm2": 200,
+   "coverage": 0.129,
+   "back": 34.57,
+   "d_back": -0.15,
+   "thl": 126.7
+  },
+  {
+   "area_cm2": 400,
+   "coverage": 0.257,
+   "back": 34.42,
+   "d_back": -0.3,
+   "thl": 126.7
+  },
+  {
+   "area_cm2": 800,
+   "coverage": 0.515,
+   "back": 34.11,
+   "d_back": -0.61,
+   "thl": 126.7
+  },
+  {
+   "area_cm2": 1554,
+   "coverage": 1.0,
+   "back": 33.48,
+   "d_back": -1.23,
+   "thl": 126.6
+  }
+ ]
+}
