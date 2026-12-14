@@ -50,10 +50,11 @@ def metrics(d):
     tsk = {s: d[f'Tsk{s}'][-1] for s in SEG}
     mean = sum(tsk[s] * BSA[s] for s in SEG) / sum(BSA.values())
     thl = sum(d[f'THLsk{s}'][-1] for s in SEG)
-    esw = sum(d[f'Esk{s}'][-1] for s in SEG) if f'EskHead' in d else \
-          sum(d[f'Esweat{s}'][-1] for s in SEG)
+    dry = sum(d[f'SHLsk{s}'][-1] for s in SEG)          # 건열 방열 (전도·대류·복사)
+    evap = sum(d[f'Esk{s}'][-1] for s in SEG)           # 증발 방열 (실제 증발한 분)
+    swt = sum(d[f'Esweat{s}'][-1] for s in SEG)         # 발한 요구량 (땀으로 내보내려 한 분)
     tcr = d['TcrHead'][-1] if 'TcrHead' in d else float('nan')
-    return tsk, mean, thl, esw, tcr
+    return tsk, mean, thl, dry, evap, swt, tcr
 
 def solve(seg, area_cm2, va_new, iters=4):
     """접촉 전도(등가 작용온도) + 대류(Va)를 함께 건다."""
@@ -70,9 +71,10 @@ def solve(seg, area_cm2, va_new, iters=4):
     return d, q_cond, dT, f
 
 base = run()
-b_tsk, b_mean, b_thl, b_esw, b_tcr = metrics(base)
+b_tsk, b_mean, b_thl, b_dry, b_evap, b_swt, b_tcr = metrics(base)
 print(f"기준선 — 외기 {OUT['ta']} ℃ · 습도 {OUT['rh']} % · 보행 {MIN}분 · 현실적 착의")
-print(f"  머리 피부온 {b_tsk['Head']:.2f} ℃ · 전신 평균 {b_mean:.2f} ℃ · 방열 {b_thl:.1f} W · 발한 {b_esw:.1f} W")
+print(f"  머리 피부온 {b_tsk['Head']:.2f} ℃ · 전신 평균 {b_mean:.2f} ℃ · 방열 {b_thl:.1f} W")
+print(f"  그중 건열 {b_dry:.1f} W + 증발 {b_evap:.1f} W · 발한 요구량 {b_swt:.1f} W")
 print(f"  접촉열전달계수 {H_C:.0f} W/㎡K (맨살 밀착) · 냉각판 {T_PLATE} ℃ · COP {COP} · 송풍기 {FAN_W} W\n")
 print(f"  머리 분절 체표면적 {BSA['Head']*1e4:,.0f} ㎠ · 목 {BSA['Neck']*1e4:,.0f} ㎠\n")
 
@@ -86,11 +88,11 @@ CASES = [
 ]
 
 rows = []
-print(f"{'구성':<24}{'면적':>7}{'Va':>6}{'국소Δ':>8}{'전신Δ':>8}{'방열Δ':>8}{'발한Δ':>8}{'심부Δ':>8}{'전력':>8}")
-print("-" * 92)
+print(f"{'구성':<24}{'면적':>7}{'Va':>6}{'국소Δ':>8}{'전신Δ':>8}{'건열Δ':>8}{'증발Δ':>8}{'총방열Δ':>9}{'발한요구Δ':>10}{'심부Δ':>8}{'전력':>8}")
+print("-" * 112)
 for name, seg, area, va, nfan, note in CASES:
     d, q_cond, dT, f = solve(seg, area, va)
-    tsk, mean, thl, esw, tcr = metrics(d)
+    tsk, mean, thl, dry, evap, swt, tcr = metrics(d)
     p_tec = q_cond / COP
     p_tot = p_tec + nfan * FAN_W
     r = dict(name=name, seg=seg, area_cm2=area, va=va, fans=nfan, note=note,
@@ -98,22 +100,26 @@ for name, seg, area, va, nfan, note in CASES:
              d_head=round(tsk['Head'] - b_tsk['Head'], 2),
              d_mean=round(mean - b_mean, 3),
              d_thl=round(thl - b_thl, 1),
-             d_esw=round(esw - b_esw, 1), d_tcr=round(tcr - b_tcr, 3),
+             d_dry=round(dry - b_dry, 1), d_evap=round(evap - b_evap, 1),
+             d_swt=round(swt - b_swt, 1), d_tcr=round(tcr - b_tcr, 3),
              q_cond_w=round(q_cond, 2), p_tec_w=round(p_tec, 2), p_total_w=round(p_tot, 2),
              dT_equiv=round(dT, 1), coverage=round(f, 3))
     rows.append(r)
     print(f"{name:<24}{area:>6.0f}㎠{va:>6.1f}{r['d_local']:>+8.2f}{r['d_mean']:>+8.3f}"
-          f"{r['d_thl']:>+8.1f}{r['d_esw']:>+8.1f}{r['d_tcr']:>+8.3f}{p_tot:>7.2f}W")
+          f"{r['d_dry']:>+8.1f}{r['d_evap']:>+8.1f}{r['d_thl']:>+9.1f}{r['d_swt']:>+10.1f}{r['d_tcr']:>+8.3f}{p_tot:>7.2f}W")
 
 print("\n주 — 국소Δ 는 그 분절(①은 목, 나머지는 머리)의 피부온 변화.")
 print("     JOS-3 에 귀 분절이 없어 ②③은 '접촉 면적이 좁은 머리'로 계산된다.")
-print("     발한Δ 가 음수면 땀이 줄어든 것 — 수분 손실과 끈적임이 함께 준다.")
+print("     총방열Δ = 건열Δ + 증발Δ. 양수면 몸이 열을 더 버린 것, 음수면 덜 버린 것.")
+print("     발한요구Δ 는 체온조절계가 내보내려 한 땀(Esweat), 증발Δ 는 실제 증발한 분(Esk).")
+print("     습도 60 % 라 둘이 다르다 — 요구해도 다 증발하지 못한다.")
 
 root = os.path.join(os.path.dirname(__file__), '..')
 json.dump(dict(conditions=dict(OUT, minutes=MIN, h_c=H_C, t_plate=T_PLATE, cop=COP,
                                fan_w=FAN_W, clo=CLO),
                baseline=dict(tsk_head=round(b_tsk['Head'], 2), tsk_neck=round(b_tsk['Neck'], 2),
-                             tsk_mean=round(b_mean, 2), thl=round(b_thl, 1), esw=round(b_esw, 1), tcr_head=round(b_tcr, 3)),
+                             tsk_mean=round(b_mean, 2), thl=round(b_thl, 1), dry=round(b_dry, 1), evap=round(b_evap, 1),
+                             sweat=round(b_swt, 1), tcr_head=round(b_tcr, 3)),
                bsa_cm2={s: round(BSA[s]*1e4) for s in SEG},
                limitation="JOS-3 에 귀 분절 없음 — 귀는 Head 에 포함. 접촉 면적 차이로만 구분됨",
                rows=rows),
