@@ -1,0 +1,71 @@
+{
+ "rows": 15510,
+ "users": 19,
+ "model": "LightGBM 50 · 잎8 (SHAP) + 표준화 로지스틱 회귀 (계수)",
+ "note": "제품 가용 신호만 · 자가보고 · 실내 고정 설비 제외 · 전체 데이터 1회 학습(SHAP 설명용)",
+ "features": [
+  {
+   "feature": "t-bag",
+   "label": "가방 속 (iButton 가방 부착)",
+   "shap": 0.7776,
+   "dir": 0.963,
+   "logit_coef": 0.965
+  },
+  {
+   "feature": "t-nb",
+   "label": "몸 근처 공기 (iButton 화면 위쪽)",
+   "shap": 0.2817,
+   "dir": 0.923,
+   "logit_coef": 0.473
+  },
+  {
+   "feature": "restingHR",
+   "label": "안정 심박 (Fitbit)",
+   "shap": 0.279,
+   "dir": -0.307,
+   "logit_coef": -0.282
+  },
+  {
+   "feature": "heartRate",
+   "label": "심박 (Fitbit 광학 PPG)",
+   "shap": 0.1837,
+   "dir": 0.915,
+   "logit_coef": 0.379
+  },
+  {
+   "feature": "loc_n",
+   "label": "장소",
+   "shap": 0.1641,
+   "dir": -0.71,
+   "logit_coef": -0.163
+  },
+  {
+   "feature": "t-skin",
+   "label": "손목 피부온 (iButton 밴드 안쪽)",
+   "shap": 0.1082,
+   "dir": -0.385,
+   "logit_coef": -0.132
+  },
+  {
+   "feature": "out",
+   "label": "실내외",
+   "shap": 0.0209,
+   "dir": 0.953,
+   "logit_coef": 0.055
+  },
+  {
+   "feature": "hour",
+   "label": "시각",
+   "shap": 0.0178,
+   "dir": -0.342,
+   "logit_coef": -0.028
+  },
+  {
+   "feature": "dow",
+   "label": "요일",
+   "shap": 0.0108,
+   "dir": -0.809,
+   "logit_coef": -0.073
+  }
+ ]
+}
