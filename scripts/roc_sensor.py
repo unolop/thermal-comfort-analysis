@@ -23,22 +23,35 @@ d['hour'] = d.time.dt.hour; d['dow'] = d.time.dt.dayofweek
 d['out'] = (d.indoorOutdoor == 'Outdoor').astype(int)
 d['y'] = (d.thermal == 'Cooler').astype(int)
 d['loc_n'] = d.location.astype('category').cat.codes
+# roc2.py 의 '환경 · 활동 (전체)' 를 풀어 쓴다 — 아래 셋은 설문 응답을 숫자로 바꾼 것이고
+# 그 매핑 자체가 우리 가정이다. t-env · rh-env 는 집·직장에 설치한 고정 설비 값이라
+# 착용 기기로는 얻을 수 없다.
+d['met_n'] = d.met.map({'resting':0.8,'sitting':1.0,'standing':1.4,'exercising':3.0})
+d['clo_n'] = d.clothing.map({'Very light':0.3,'Light':0.5,'Medium':0.7,'Heavy':1.0})
+d['airvel'] = (d['air-vel'] == 'Yes').astype(int)
 
 B = ['hour', 'dow', 'out', 'loc_n']          # 심박은 뺀다 (기여 없음이 이미 확인됨)
-SENSORS = [('t-skin', '손목 피부온 — 피부 접촉'),
-           ('t-nb', '몸 근처 공기 — 착용부 바깥'),
-           ('t-bag', '가방 속 — 몸에서 떨어짐')]
+SENSORS = [('t-skin', '손목 피부온 (iButton · 밴드 안쪽)'),
+           ('t-nb', '몸 근처 공기 (iButton · 화면 위쪽)'),
+           ('t-bag', '가방 속 (iButton · 가방 부착)')]
+# 심박은 광학 PPG — 온도 센서가 아니다. 데이터셋에 HRV(변이도)는 없고 heartRate·restingHR 뿐.
+HRCOLS = ['heartRate', 'restingHR']
 
 # 세 센서가 모두 있는 행만 — 세트끼리 같은 표본이라야 AUC 차이가 센서 차이가 된다
-sub = d.dropna(subset=B + [s for s, _ in SENSORS] + ['y']).copy()
+sub = d.dropna(subset=B + [s for s, _ in SENSORS] + HRCOLS + ['met_n','clo_n','airvel','t-env','rh-env'] + ['y']).copy()
 print(f"사용 행 {len(sub):,} / 전체 투표 {len(d):,}  (세 센서가 모두 있는 행만)")
 print(f"사용자 {sub.userid.nunique()}명 · 요구율 {sub.y.mean()*100:.1f} %\n")
 
 SETS = [("기준선 (시각 · 요일 · 실내외 · 장소)", B)]
+SETS.append(("+ 심박 (Fitbit · 광학 PPG)", B + HRCOLS))
 for s, lab in SENSORS:
     SETS.append((f"+ {lab}", B + [s]))
-SETS.append(("+ 손목 피부온 & 몸 근처 공기", B + ['t-skin', 't-nb']))
-SETS.append(("+ 세 센서 모두", B + ['t-skin', 't-nb', 't-bag']))
+SETS.append(("+ 세 iButton 모두", B + ['t-skin', 't-nb', 't-bag']))
+SETS.append(("+ 세 iButton + 심박", B + ['t-skin', 't-nb', 't-bag'] + HRCOLS))
+IB = B + ['t-skin', 't-nb', 't-bag']
+SETS.append(("+ iButton + 자가보고 (활동 · 착의 · 기류)", IB + ['met_n', 'clo_n', 'airvel']))
+SETS.append(("+ iButton + 실내 고정 설비 (온 · 습도)", IB + ['t-env', 'rh-env']))
+SETS.append(("+ 전체 (roc2.py 의 '환경 · 활동')", IB + ['t-env', 'rh-env', 'met_n', 'clo_n', 'airvel'] + HRCOLS))
 
 grid = np.linspace(0, 1, 101)
 out = {}
@@ -65,7 +78,7 @@ for name, feats in SETS:
                      fpr=[round(float(x), 3) for x in grid])
 
 print("\n주 — 모든 세트가 같은 행을 쓰므로 AUC 차이는 센서 차이만 반영한다.")
-print("     심박은 기여가 없음이 이미 확인되어 기준선에서 제외했다.")
+print("     심박은 광학 PPG 라 온도 센서와 다른 기기다. HRV(변이도)는 이 데이터셋에 없다.")
 
 root = os.path.join(os.path.dirname(__file__), '..')
 json.dump(dict(rows=len(sub), users=int(sub.userid.nunique()),
