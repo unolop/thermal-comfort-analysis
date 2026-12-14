@@ -1,0 +1,93 @@
+{
+ "assumptions": {
+  "온도 샘플링 주기": {
+   "value": "10 s",
+   "why": "제어 사다리가 1분 단위로 돌아 10초면 충분"
+  },
+  "PPG 측정 주기": {
+   "value": "60 s",
+   "why": "심박은 분 단위로 움직임 — 상시 측정 불필요"
+  },
+  "PPG 버스트 길이": {
+   "value": "10 s",
+   "why": "25 sps × 10 s = 250 샘플, 심박 추정에 충분"
+  },
+  "PPG LED 구동 전류": {
+   "value": "20 mA",
+   "why": "손목 녹색 LED 통상 구동값 — 실측 필요"
+  },
+  "PPG 노출 적분 시간": {
+   "value": "58.7 us",
+   "why": "MAX86141 데이터시트 선택지 중 중간값"
+  },
+  "LED 개수": {
+   "value": "1개",
+   "why": "심박만 — SpO2 안 함"
+  },
+  "BLE 연결 간격": {
+   "value": "1000 ms",
+   "why": "앱 연결 유지용, 데이터는 60초마다"
+  },
+  "BLE 이벤트당 무선 시간": {
+   "value": "2 ms",
+   "why": "램프업 포함 — Nordic 전력 프로파일러 통상값"
+  },
+  "추론 주기": {
+   "value": "10 s",
+   "why": "온도 샘플과 동일"
+  },
+  "공급 전압 (로직)": {
+   "value": "1.8 V",
+   "why": "TMP117 · MAX86141 메인"
+  },
+  "공급 전압 (LED · MCU)": {
+   "value": "3.0 V",
+   "why": "VLED 3.1~5.5 V 중 최저, MCU DCDC"
+  }
+ },
+ "parts": [
+  {
+   "name": "온도 센서 TMP117M × 3",
+   "qty": 3,
+   "uW": 1.9386945,
+   "price1": 2.23,
+   "price100": 1.6402,
+   "price1000": 1.50214,
+   "src": "TI SNOSD82D · 변환 135 uA / 15.5 ms · 셧다운 150 nA · Digi-Key TMP117MAIDRVR",
+   "calc": "(135 uA x 0.155 % + 150 nA) x 1.8 V x 3"
+  },
+  {
+   "name": "PPG MAX86140 + 녹색 LED",
+   "qty": 1,
+   "uW": 18.574999999999996,
+   "price1": null,
+   "price100": null,
+   "price1000": 3.99,
+   "src": "ADI MAX86140/41 데이터시트 · AFE < 10 uA @ 25 sps · 셧다운 0.6 uA · 1ku 리스트 $3.99 · LED 전류는 가정",
+   "calc": "LED 20 mA x 0.1467 % x 3.0 V x 17 % = 14.7 uW + AFE 3.9 uW"
+  },
+  {
+   "name": "MCU + BLE nRF52832",
+   "qty": 1,
+   "uW": 50.54220000000001,
+   "price1": 4.49,
+   "price100": 3.3799,
+   "price1000": 2.96676,
+   "src": "Nordic nRF52832 PS v1.1 · TX 7.1 mA · System ON+RTC 1.9 uA · Digi-Key NRF52832-QFAA-R",
+   "calc": "잠김 1.9 uA + BLE 14.2 uA + 연산 0.75 uA, x 3.0 V"
+  }
+ ],
+ "total_uW": 71.06,
+ "bom_usd": {
+  "q1": 11.18,
+  "q100": 8.3,
+  "q1000": 11.46
+ },
+ "flash_bytes": {
+  "로지스틱 회귀 (계수 5 + 절편)": 24,
+  "LightGBM 20 · 잎4 (노드 약 140)": 1120,
+  "랜덤 포레스트 200 · 잎5": 3339472
+ },
+ "mcu_flash_kb": 512,
+ "note": "품번 확정 · 데이터시트 전류 인용 · 샘플링 조건은 가정 · PD/수동소자/PCB/조립 미산출"
+}
