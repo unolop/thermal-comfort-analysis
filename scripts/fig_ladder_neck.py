@@ -25,7 +25,7 @@ keys = list(POL.keys())
 INK, GY, GRID, SURF = '#1A1A1A', '#5A6068', '#E3E0DA', '#FFFFFF'
 WARM, COOL, NEUT = '#C05A02', '#3B6FB6', '#9A9284'
 COLS = [NEUT, COOL, WARM]
-SHORT = ["① 수동 정출력", "② 자동 반응형", "③ 예측형"]
+SHORT = ["① 수동 정출력", "② 자동 반응형", "③ 비례 제어"]
 
 a, b = C['in_pre'], C['in_pre'] + C['out']
 n = a + C['out'] + C['in_post']
@@ -38,7 +38,7 @@ ax = fig.add_subplot(gs[0, 0]); dx = fig.add_subplot(gs[1, 0], sharex=ax)
 bx = fig.add_subplot(gs[:, 1])
 
 for p in (ax, dx):
-    p.axvspan(a, b, color='#FDF3E7', zorder=0)
+    p.axvspan(a, b, color='#F2F2F0', zorder=0)
 ax.text((a + b) / 2, C['disc'] + .12, f"실외 {C['out']}분 · {C['ta_out']:.0f} ℃ · 습도 {C['rh_out']:.0f} %",
         ha='center', fontsize=9, color=WARM, weight='bold')
 ax.text(a / 2, C['disc'] + .12, f"실내 {C['ta_in']:.0f} ℃", ha='center', fontsize=8.6, color=GY)
@@ -52,7 +52,7 @@ ax.text(n - .2, C['t_floor'] + .07, f"과냉 바닥 {C['t_floor']:.1f} ℃", ha=
 for k, c, lab in zip(keys, COLS, SHORT):
     ax.plot(t, POL[k]['tsk'], color=c, lw=2.4, zorder=4, label=lab)
 ax.set_ylabel("목 피부온 (℃)", fontsize=10, color=INK)
-ax.set_title("통근 25분 — 같은 평균 피부온으로 맞춘 뒤 세 제어를 비교",
+ax.set_title("통근 25분 — 같은 평균 목 피부온으로 맞춘 뒤 세 제어를 비교",
              fontsize=12.5, weight='bold', color=INK, loc='left', pad=9)
 ax.legend(loc='lower left', fontsize=9, framealpha=.96, edgecolor=GRID, ncol=3)
 ax.grid(alpha=.5, lw=.7, color=GRID, zorder=1); ax.set_axisbelow(True)
@@ -86,7 +86,7 @@ bx.set_title("낮을수록 좋음 — 각 지표의 최댓값으로 정규화",
              fontsize=11, weight='bold', color=INK, loc='left', pad=9)
 for sp in ('top', 'right', 'left'): bx.spines[sp].set_visible(False)
 bx.spines['bottom'].set_color(GRID); bx.tick_params(colors=GY, length=0)
-bx.text(1.0, 1.21, "예측형이 버는 것은 에너지가 아니라 피크와 과냉이다",
+bx.text(1.0, 1.21, "비례 제어가 버는 것은 에너지가 아니라 피크와 과냉이다",
         ha='center', fontsize=9.6, weight='bold', color=WARM)
 
 s = D['savings']
@@ -94,7 +94,7 @@ fig.text(0.008, 0.012,
          f"JOS-3 v0.5.0 · 넥밴드 접촉 {C['area_cm2']:.1f} ㎠ 전도 + 송풍 최대 {C['va_max']} m/s · 현실적 착의 · "
          f"냉각판 {C['t_plate']:.0f} ℃ · COP {C['cop']} · 세 정책을 같은 평균 목 피부온으로 맞춘 뒤 비교\n"
          f"에너지 ①→② {s['automation_pct']:+.1f} % · ②→③ {s['prediction_pct']:+.1f} % · "
-         f"피크 ②→③ {100*(POL[keys[2]]['peak_w']-POL[keys[1]]['peak_w'])/POL[keys[1]]['peak_w']:+.0f} % · "
+         f"피크 ②→③ {100*(POL[keys[2]]['peak_w']-POL[keys[1]]['peak_w'])/POL[keys[1]]['peak_w']:+.0f} % · 선행 가동을 빼도 결과 동일(68 mWh · 0.48 W · 과냉 0분)이라 ③의 몫은 전부 비례 제어 · "
          f"접촉열전달계수 {C['h_c']:.0f} W/㎡·K 와 송풍기 {C['fan_w']} W 는 가정 · 재현 scripts/sim_ladder_neck.py",
          fontsize=7.4, color=GY, va='bottom')
 fig.tight_layout(rect=[0, 0.062, 1, 1])
