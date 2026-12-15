@@ -34,3 +34,5 @@ echo "그림:"; python scripts/fig_body.py; python scripts/fig_vest.py; python s
 python scripts/fig_auc_contrib.py; python scripts/fig_roc_sensor.py; python scripts/fig_equations.py
 echo "구판 그림 (머리 기준, 결론 근거 아님):"; python scripts/fig_anim.py; python scripts/fig_methods_anim.py
 python3 scripts/fig_head_ear.py
+python3 scripts/sim_ladder_neck.py
+python3 scripts/fig_ladder_neck.py
