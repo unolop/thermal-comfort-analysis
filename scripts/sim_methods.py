@@ -6,9 +6,8 @@
 방식 (README 가정값과 같은 크기)
   송풍      국소 풍속 +1.2 m/s (0.3 → 1.5)           — 강제 대류 (블로워)
   냉풍      국소 공기온도 −6 ℃                       — 냉각된 공기 (TEC 로 식힌 공기 등)
-  차양      국소 복사온도 −6 ℃                       — 햇빛 가림 (복사 차단)
   냉풍+송풍 −6 ℃ 공기 + 1.2 m/s
-  전부      냉풍 + 송풍 + 차양 (= sim_parts.py 조건)
+  (복사 냉각(차양)은 기기로 구현할 수 없어 제외 — 냉풍 + 송풍 = sim_parts.py 조건)
 
 JOS-3 로 모델링할 수 없는 것: 접촉 전도(냉각판), 상변화 소재(PCM), 증발(젖은 천) — 표에 넣지 않음.
 """
@@ -19,9 +18,7 @@ BODY = ['Head','Neck','Chest','Back','Pelvis','LShoulder','LArm','LHand',
 PARTS = {'Head': '머리·얼굴', 'Neck': '목', 'Chest': '가슴', 'Back': '등', 'LArm': '팔(한쪽)', 'LThigh': '허벅지(한쪽)'}
 METHODS = {'송풍':      dict(dta=0.0, dtr=0.0, dva=1.2),
            '냉풍':      dict(dta=-6.0, dtr=0.0, dva=0.0),
-           '차양':      dict(dta=0.0, dtr=-6.0, dva=0.0),
-           '냉풍+송풍': dict(dta=-6.0, dtr=0.0, dva=1.2),
-           '전부':      dict(dta=-6.0, dtr=-6.0, dva=1.2)}
+           '냉풍+송풍': dict(dta=-6.0, dtr=0.0, dva=1.2)}
 
 def base_model():
     m = jos3.JOS3(height=1.72, weight=68, age=25, sex='male')

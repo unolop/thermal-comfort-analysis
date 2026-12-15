@@ -1,5 +1,6 @@
 """실측 예측 정확도(AUC 0.697)를 제어 시뮬레이션에 반영"""
 import numpy as np, json, jos3
+from _commute import initial_model
 IN_PRE,OUT,IN_POST=5,11,9; TOTAL=IN_PRE+OUT+IN_POST
 T_IN,T_OUT,RH_IN,RH_OUT=26.0,33.0,50.0,60.0
 P_MAX=5.5; BATT_WH=3.7; DISC=34.5
@@ -9,13 +10,12 @@ def step(m,t,u):
     par=2.3 if env(t)=="out" else 1.2
     ta=np.full(17,tb); tr=np.full(17,tb); va=np.full(17,0.3 if env(t)=="out" else 0.1)
     icl=np.full(17,0.3); icl[0]=0.0
-    ta[0]-=6.0*u; tr[0]-=6.0*u; va[0]+=1.2*u
+    ta[0]-=6.0*u; va[0]+=1.2*u   # 냉풍 + 송풍 (복사 냉각 없음)
     m.Ta,m.Tr,m.RH,m.Va,m.Icl,m.PAR=ta,tr,rh,va,icl,par
     m.simulate(1,60,output=True); return m.Tsk[0]
 def run(pol):
-    m=jos3.JOS3(height=1.72,weight=68,age=25,sex='male')
-    m.Ta,m.Tr,m.RH,m.Va,m.Icl,m.PAR=T_IN,T_IN,RH_IN,0.1,0.4,1.2
-    m.simulate(15,60,output=False)
+    m=initial_model()
+    initial_tsk=float(m.Tsk[0])
     tsk=[];us=[];st={"on":False};cur=m.Tsk[0]
     for t in range(TOTAL):
         u=pol(t,cur,st); cur=step(m,t,u); tsk.append(cur); us.append(u)

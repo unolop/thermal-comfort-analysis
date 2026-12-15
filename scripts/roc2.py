@@ -1,23 +1,13 @@
 import pandas as pd, numpy as np, json
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_curve, roc_auc_score
-d = pd.read_csv('data/dorn-longitudinal-tc-study/data/df_cozie_env.csv', low_memory=False)
-d = d.dropna(subset=['thermal'])
-d['time']=pd.to_datetime(d['time'],format='mixed',utc=True).dt.tz_convert('Asia/Singapore')
-d['hour']=d.time.dt.hour; d['dow']=d.time.dt.dayofweek
-d['out']=(d.indoorOutdoor=='Outdoor').astype(int); d['y']=(d.thermal=='Cooler').astype(int)
-d['met_n']=d.met.map({'resting':0.8,'sitting':1.0,'standing':1.4,'exercising':3.0})   # CSV 값: resting · sitting · standing · exercising
-d['clo_n']=d.clothing.map({'Very light':0.3,'Light':0.5,'Medium':0.7,'Heavy':1.0})
-d['airvel']=(d['air-vel']=='Yes').astype(int); d['loc_n']=d.location.astype('category').cat.codes
-B=['heartRate','restingHR','hour','dow','out','loc_n']
-NOHR=['hour','dow','out','loc_n']
-SETS={'시간 · 장소만 (심박 제외)':NOHR,'기준선 (심박 + 시간 · 장소)':B,'+ 손목 피부온':B+['t-skin'],
-      '+ 몸 근처 온도':B+['t-skin','t-nb','t-bag'],
-      '+ 환경 · 활동 (전체)':B+['t-skin','t-nb','t-bag','t-env','rh-env','met_n','clo_n','airvel']}
+from _q2_data import BASE, B, SETS, load_q2_data
+
+d = load_q2_data()
 grid=np.linspace(0,1,101); out={}
 for name,feats in SETS.items():
     # 심박 제외 세트는 기준선과 같은 행을 씀 — 두 곡선의 차이가 심박의 기여만 되도록
-    sub=d.dropna(subset=(B if feats is NOHR else feats)+['y']); tprs=[];aucs=[]
+    sub=d.dropna(subset=(B if feats is BASE else feats)+['y']); tprs=[];aucs=[]
     for u in sorted(sub.userid.unique()):
         tr=sub[sub.userid!=u]; te=sub[sub.userid==u]
         if te.y.nunique()<2 or len(te)<20: continue

@@ -3,10 +3,11 @@
 A. 시간 간격    : 1분(기본) vs 10초 간격으로 같은 결과가 나오는가
 B. Q4 민감도    : 냉각 크기 · 외기 · 습도 · 피험체 · 기준선 · 시간을 바꿔도
                  ① 1 W당 전신 방열 효과가 머리에서 가장 음수인가  ② 머리 피부온을 낮추는 것이 머리 냉각뿐인가
-C. Q5 크기 의존  : 송풍 · 냉풍 · 차양의 강도를 바꾸면 "머리에는 송풍이 가장 효과적" 이 유지되는가
+C. Q5 크기 의존  : 송풍 · 냉풍의 강도를 바꾸면 "머리에는 송풍이 가장 효과적" 이 유지되는가
 D. Q6 민감도    : 외기 30 · 33 · 36 ℃ 에서 "에너지는 자동화가, 피크는 예측이 줄임" 이 유지되는가
 """
 import jos3, numpy as np, json
+from _commute import initial_model
 
 BODY = ['Head','Neck','Chest','Back','Pelvis','LShoulder','LArm','LHand','RShoulder','RArm','RHand','LThigh','LLeg','LFoot','RThigh','RLeg','RFoot']
 PARTS = ['Head', 'Neck', 'Chest', 'Back', 'Pelvis', 'LThigh']
@@ -18,7 +19,7 @@ def model(sub):
     m.simulate(15, 60, output=False)
     return m
 
-def walk(cool=None, k=1.0, ta=33.0, rh=60.0, sub=None, minutes=20, bare=None, dt=60, dta=-6.0, dtr=-6.0, dva=1.2):
+def walk(cool=None, k=1.0, ta=33.0, rh=60.0, sub=None, minutes=20, bare=None, dt=60, dta=-6.0, dtr=0.0, dva=1.2):   # 기본 냉각 = 냉풍 + 송풍 (복사 냉각 없음)
     sub = sub or dict(height=1.72, weight=68, age=25, sex='male')
     m = model(sub)
     a = np.full(17, ta); r = np.full(17, ta); v = np.full(17, 0.3); c = np.full(17, 0.3)
@@ -70,8 +71,7 @@ C = {}
 print("\n=== C. Q5 — 머리 단일 방식의 강도별 머리 피부온 변화 ===")
 base = walk(bare=0)
 for name, grid in [('송풍 (m/s)', [('+0.6', dict(dta=0, dtr=0, dva=0.6)), ('+1.2', dict(dta=0, dtr=0, dva=1.2)), ('+2.0', dict(dta=0, dtr=0, dva=2.0))]),
-                   ('냉풍 (℃)', [('−3', dict(dta=-3, dtr=0, dva=0)), ('−6', dict(dta=-6, dtr=0, dva=0)), ('−9', dict(dta=-9, dtr=0, dva=0))]),
-                   ('차양 (℃)', [('−3', dict(dta=0, dtr=-3, dva=0)), ('−6', dict(dta=0, dtr=-6, dva=0)), ('−9', dict(dta=0, dtr=-9, dva=0))])]:
+                   ('냉풍 (℃)', [('−3', dict(dta=-3, dtr=0, dva=0)), ('−6', dict(dta=-6, dtr=0, dva=0)), ('−9', dict(dta=-9, dtr=0, dva=0))])]:
     C[name] = {lab: round(float(walk(cool=0, **kw)['tsk_head'] - base['tsk_head']), 2) for lab, kw in grid}
     print(f"  {name:<10} " + " · ".join(f"{lab}: {v:+.2f} ℃" for lab, v in C[name].items()))
 # 조합 효과가 강도와 무관하게 유지되는가 (냉풍 + 송풍 vs 단독 합)
@@ -90,11 +90,11 @@ def ladder(t_out):
     def step(m, t, u):
         o = IN_PRE <= t < IN_PRE + OUT; tb = t_out if o else 26.0
         a = np.full(17, tb); r = np.full(17, tb); v = np.full(17, 0.3 if o else 0.1); c = np.full(17, 0.3); c[0] = 0.0
-        a[0] -= 6.0 * u; r[0] -= 6.0 * u; v[0] += 1.2 * u
+        a[0] -= 6.0 * u; v[0] += 1.2 * u
         m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = a, r, 60.0 if o else 50.0, v, c, 2.3 if o else 1.2
         m.simulate(1, 60, output=True); return m.Tsk[0]
     def run(pol):
-        m = model(dict(height=1.72, weight=68, age=25, sex='male')); cur = m.Tsk[0]; ts, us, st = [], [], {'on': False}
+        m = initial_model(); cur = m.Tsk[0]; ts, us, st = [], [], {'on': False}
         for t in range(TOTAL): u = pol(t, cur, st); cur = step(m, t, u); ts.append(cur); us.append(u)
         us = np.array(us); return dict(energy=us.sum() * P_MAX / 60, peak=us.max() * P_MAX, mean=float(np.mean(ts)))
     def pred(t, tsk, s):
@@ -118,7 +118,7 @@ def ladder(t_out):
     R = tune(mk, 33.0, 35.6, False)
     return M, R, P
 D = {}
-print("\n=== D. Q6 민감도 — 같은 평균 머리 피부온에서 에너지 (Wh) · 피크 (W) ===")
+print("\n=== D. Q6 민감도 — 평균 머리 피부온 근사 보정 시 에너지 (Wh) · 피크 (W) ===")
 for t_out in (30.0, 33.0, 36.0):
     M, R, P = ladder(t_out)
     ok_e = R['energy'] < M['energy']; ok_p = P['peak'] < R['peak']; ok_cost = P['energy'] > R['energy']

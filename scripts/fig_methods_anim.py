@@ -6,6 +6,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt, numpy as np, jos3, io, os, glob
 from matplotlib import font_manager as fm
 from PIL import Image
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _fonts import to_gif_frame
 
 # 한글 글꼴 (환경마다 글꼴 캐시가 달라 파일을 직접 등록)
 for f in [f for d in ['/usr/share/fonts', os.path.expanduser('~/.local/share/fonts'), '/Library/Fonts', 'C:/Windows/Fonts']
@@ -21,9 +22,7 @@ INK, INK2, MUTED, GRID, SURF = '#0b0b0b', '#52514e', '#898781', '#e1e0d9', '#fff
 METHODS = [('기준 (맨살, 냉각 없음)', 0, 0, 0, '#a8a7a0'),
            ('송풍 +1.2 m/s', 0, 0, 1.2, '#2a78d6'),
            ('냉풍 −6 ℃', -6, 0, 0, '#eb6834'),
-           ('차양 복사 −6 ℃', 0, -6, 0, '#1baf7a'),
-           ('냉풍 + 송풍', -6, 0, 1.2, '#eda100'),
-           ('냉풍 + 송풍 + 차양', -6, -6, 1.2, '#e87ba4')]
+           ('냉풍 + 송풍', -6, 0, 1.2, '#1baf7a')]
 T = 20
 
 def series(dta, dtr, dva):
@@ -67,7 +66,7 @@ for f in range(1, T + 1):
     fig.text(0.01, 0.01, 'JOS-3 · 실외 33 ℃ · RH 60 % · 보행 · 머리만 냉각 (기준 · 냉각 모두 맨살)', fontsize=8, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     buf = io.BytesIO(); fig.savefig(buf, format='png', dpi=90, facecolor=SURF); plt.close(fig); buf.seek(0)
-    frames.append(Image.open(buf).convert('P', palette=Image.ADAPTIVE))
+    frames.append(to_gif_frame(buf))
 os.makedirs('figures', exist_ok=True)
 frames[0].save('figures/sim_methods.gif', save_all=True, append_images=frames[1:] + [frames[-1]] * 6, duration=350, loop=0)
 print('saved figures/sim_methods.gif ·', ' · '.join(f"{m[0]} {s[-1] - S[0][-1]:+.2f}" for m, s in zip(METHODS[1:], S[1:])))

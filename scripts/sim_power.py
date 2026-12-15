@@ -20,7 +20,7 @@ for n, p, why in SENSE_AI:
 print(f"  {'소계':<36}{s_ai:>6.2f} mW")
 print(f"  {'(참고) 오디오 재생':<36}{AUDIO:>6.1f} mW\n")
 
-# 시뮬레이션 결과 — sim_ladder.py (동일 쾌적 보정) · sim_real.py (실측 정확도)
+# 시뮬레이션 결과 — sim_ladder.py (평균 머리 피부온 근사 보정 보정) · sim_real.py (실측 정확도)
 import json
 L = json.load(open("results/ladder.json"))
 R = json.load(open("results/real.json"))
@@ -37,12 +37,12 @@ print(f"  냉각 평균 전력(예측형)   {cool_avg:>8.0f} mW")
 print(f"  센싱+AI                {s_ai:>8.2f} mW  = 냉각의 {100*s_ai/cool_avg:.2f} %\n")
 
 e_ai = s_ai/1000 * COMMUTE_H
-print("=== 통근 1회(25분) 에너지 수지 — 반응형 대비 (동일 쾌적) ===")
+print("=== 통근 1회(25분) 에너지 수지 — 반응형 대비 (평균 머리 피부온 근사 보정) ===")
 print(f"  AI 자체 소비              {e_ai*1000:>8.2f} mWh")
 for nm, e in [("완전 예측", E_PRED), (f"실측 정확도 (TPR {TPR}/FPR {FPR})", E_REAL)]:
     d = e + e_ai - E_REACT
     print(f"  {nm:<34}냉각+AI {(e+e_ai)*1000:6.1f} mWh  반응형 대비 {d*1000:+6.1f} mWh ({100*d/E_REACT:+.1f} %)")
-print("  → 예측은 에너지를 아끼지 않는다. 에너지 절감은 자동화(수동→반응형)에서 나온다 (sim_ladder.py)\n")
+print()
 
 print("=== 1회 충전당 통근 횟수 (냉각만 기준, 오디오 제외) ===")
 for nm, e in [("반응형", E_REACT), ("예측형 + AI (완전)", E_PRED + e_ai), ("예측형 + AI (실측)", E_REAL + e_ai)]:

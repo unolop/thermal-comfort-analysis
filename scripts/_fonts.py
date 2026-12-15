@@ -13,3 +13,14 @@ def use_korean_font():
     plt.rcParams['font.family'] = next((n for n in ('Noto Sans CJK KR', 'Noto Sans CJK JP', 'Noto Sans KR', 'NanumGothic',
                                                      'Apple SD Gothic Neo', 'Malgun Gothic') if n in names), 'sans-serif')
     plt.rcParams['axes.unicode_minus'] = False
+
+
+def to_gif_frame(png_buf):
+    """PNG → GIF 프레임. 적응 팔레트가 흰 배경을 회백색으로 합치지 않도록 가장 밝은 색을 순백으로 고정."""
+    from PIL import Image
+    im = Image.open(png_buf).convert('RGB').quantize(colors=255, method=Image.Quantize.MEDIANCUT)
+    pal = im.getpalette()[:255 * 3]
+    i = max(range(255), key=lambda k: sum(pal[3 * k:3 * k + 3]))
+    if sum(pal[3 * i:3 * i + 3]) >= 3 * 245: pal[3 * i:3 * i + 3] = [255, 255, 255]
+    im.putpalette(pal)
+    return im

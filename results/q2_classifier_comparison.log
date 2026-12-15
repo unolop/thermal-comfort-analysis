@@ -1,0 +1,22 @@
+Common complete cases: 11,024/21,671 rows; 19 eligible held-out users.
+기준선 (시간 · 장소) | Random forest: AUC 0.541 ± 0.090
+기준선 (시간 · 장소) | Logistic regression: AUC 0.512 ± 0.103
+기준선 (시간 · 장소) | Extra trees: AUC 0.539 ± 0.089
+기준선 (시간 · 장소) | Gradient boosting: AUC 0.535 ± 0.088
++ 심박 (HR · 안정 심박) | Random forest: AUC 0.539 ± 0.104
++ 심박 (HR · 안정 심박) | Logistic regression: AUC 0.567 ± 0.113
++ 심박 (HR · 안정 심박) | Extra trees: AUC 0.543 ± 0.101
++ 심박 (HR · 안정 심박) | Gradient boosting: AUC 0.518 ± 0.109
++ 손목 피부온 | Random forest: AUC 0.600 ± 0.102
++ 손목 피부온 | Logistic regression: AUC 0.616 ± 0.103
++ 손목 피부온 | Extra trees: AUC 0.590 ± 0.120
++ 손목 피부온 | Gradient boosting: AUC 0.599 ± 0.109
++ 몸 근처 온도 | Random forest: AUC 0.676 ± 0.083
++ 몸 근처 온도 | Logistic regression: AUC 0.719 ± 0.081
++ 몸 근처 온도 | Extra trees: AUC 0.683 ± 0.098
++ 몸 근처 온도 | Gradient boosting: AUC 0.673 ± 0.078
++ 환경 · 활동 (전체) | Random forest: AUC 0.710 ± 0.091
++ 환경 · 활동 (전체) | Logistic regression: AUC 0.741 ± 0.086
++ 환경 · 활동 (전체) | Extra trees: AUC 0.721 ± 0.093
++ 환경 · 활동 (전체) | Gradient boosting: AUC 0.692 ± 0.076
+Saved results/q2_classifier_comparison.json and q2_classifier_folds.csv

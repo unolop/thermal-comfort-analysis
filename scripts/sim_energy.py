@@ -24,7 +24,7 @@ def step_model(m, minute, u):
     va = np.full(17, 0.3 if env(minute) == "out" else 0.1)
     icl = np.full(17, 0.3); icl[0] = 0.0
     ta[0] -= 6.0 * u                      # 국소 냉각
-    tr[0] -= 6.0 * u
+    # (복사 냉각 없음 — 냉풍 + 송풍만)
     va[0] += 1.2 * u
     m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = ta, tr, rh, va, icl, par
     m.simulate(1, 60, output=True)
@@ -57,7 +57,7 @@ def p_reactive(t, tsk, s):
     elif tsk < 34.2: s["on"] = False
     return 1.0 if s["on"] else 0.0
 
-# ── 정책 3: 예측형 (제안) — 3분 선행 예냉 + 비례 제어 + 2분 조기 종료 ──
+# ── 정책 3: 예측형 — 3분 선행 예냉 + 비례 제어 + 2분 조기 종료 ──
 PRECOOL_LEAD, COAST = 3, 2
 def p_predictive(t, tsk, s):
     out_start, out_end = IN_PRE, IN_PRE + OUT
@@ -69,7 +69,7 @@ def p_predictive(t, tsk, s):
 
 res = [run(p_always, "상시 ON (제어 없음)"),
        run(p_reactive, "반응형 (현행 시판)"),
-       run(p_predictive, "예측형 (제안)")]
+       run(p_predictive, "예측형")]
 
 print("=== 통근 1회 (실내 5분 → 실외 보행 11분 → 실내 9분) ===\n")
 print(f"{'제어 방식':<22}{'에너지':>10}{'피크':>9}{'불쾌 시간':>11}{'1회 충전당':>12}")

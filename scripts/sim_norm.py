@@ -11,7 +11,7 @@ def base():
 def hot(ci):
     m=base(); ta=np.full(17,33.0);tr=np.full(17,33.0);va=np.full(17,0.3);icl=np.full(17,0.3)
     if ci is not None:
-        ta[ci]-=6.0; tr[ci]-=6.0; va[ci]+=1.2; icl[ci]=0.0
+        ta[ci]-=6.0; va[ci]+=1.2; icl[ci]=0.0   # 냉풍 + 송풍 (복사 냉각 없음)
     m.Ta,m.Tr,m.RH,m.Va,m.Icl,m.PAR=ta,tr,60.0,va,icl,2.3
     m.simulate(20,60,output=True); return m,m.dict_results()
 m0,ref=hot(None)

@@ -20,7 +20,7 @@ def hot_walk(m, cool_idx=None, u=1.0, minutes=20):
     ta = np.full(17, 33.0); tr = np.full(17, 33.0)
     va = np.full(17, 0.3);  icl = np.full(17, 0.3)
     if cool_idx is not None:
-        ta[cool_idx] -= 6.0*u; tr[cool_idx] -= 6.0*u
+        ta[cool_idx] -= 6.0*u   # 냉풍 + 송풍 (복사 냉각 없음)
         va[cool_idx] += 1.2*u; icl[cool_idx] = 0.0
     m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = ta, tr, 60.0, va, icl, 2.3
     m.simulate(minutes, 60, output=True)
