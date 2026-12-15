@@ -24,8 +24,10 @@ keys = list(POL.keys())
 
 INK, GY, GRID, SURF = '#1A1A1A', '#5A6068', '#E3E0DA', '#FFFFFF'
 WARM, COOL, NEUT = '#C05A02', '#3B6FB6', '#9A9284'
-COLS = [NEUT, COOL]
-SHORT = ["① 수동 정출력", "② 자동 반응형"]
+COLS = [NEUT, COOL, WARM]
+SHORT = ["① 수동 정출력", "② 자동 반응형 (피부온)", "③ 환경 반응형 (경쟁사 추정)"]
+LS = ["-", "-", (0, (5, 3))]
+LW = [3.2, 2.4, 1.9]
 
 a, b = C['in_pre'], C['in_pre'] + C['out']
 n = a + C['out'] + C['in_post']
@@ -49,17 +51,19 @@ ax.text(n - .2, C['disc'] - .26, f"더움 {C['disc']:.1f} ℃", ha='right', font
 ax.axhline(C['t_floor'], color=COOL, lw=1.1, ls=':', zorder=2)
 ax.text(n - .2, C['t_floor'] + .11, f"과냉 바닥 {C['t_floor']:.1f} ℃", ha='right', fontsize=8.4, color=COOL)
 
-for k, c, lab in zip(keys, COLS, SHORT):
-    ax.plot(t, POL[k]['tsk'], color=c, lw=2.4, zorder=4, label=lab)
+for i, (k, c, lab) in enumerate(zip(keys, COLS, SHORT)):
+    ax.plot(t, POL[k]['tsk'], ls=LS[i], color=c, lw=LW[i], zorder=4 + i, label=lab)
+_lo = min(min(POL[k]['tsk']) for k in keys); _hi = max(max(POL[k]['tsk']) for k in keys)
+ax.set_ylim(_lo - 0.62, _hi + 0.42)
 ax.set_ylabel("목 피부온 (℃)", fontsize=10, color=INK)
-ax.legend(loc='lower left', fontsize=9, framealpha=.96, edgecolor=GRID, ncol=2)
+ax.legend(loc='lower left', fontsize=8.4, framealpha=.96, edgecolor=GRID, ncol=3)
 ax.grid(alpha=.5, lw=.7, color=GRID, zorder=1); ax.set_axisbelow(True)
 for sp in ('top', 'right'): ax.spines[sp].set_visible(False)
 for sp in ('left', 'bottom'): ax.spines[sp].set_color(GRID)
 ax.tick_params(colors=GY, labelsize=8.6); plt.setp(ax.get_xticklabels(), visible=False)
 
-for k, c in zip(keys, COLS):
-    dx.step(t, POL[k]['u'], where='mid', color=c, lw=2.0, zorder=4)
+for i, (k, c) in enumerate(zip(keys, COLS)):
+    dx.step(t, POL[k]['u'], where='mid', ls=LS[i], color=c, lw=LW[i] - .8, zorder=4 + i)
 dx.set_yticks([0,0.5,1.0]); dx.set_ylim(-.06, 1.12); dx.set_xlim(-.4, n - .6)
 dx.set_ylabel("듀티비", fontsize=10, color=INK)
 dx.set_xlabel("경과 시간 (분)", fontsize=10, color=INK)
@@ -72,13 +76,13 @@ METRIC = [("에너지\nmWh", [POL[k]['energy_wh'] * 1000 for k in keys], "{:.0f}
           ("피크 전력\nW",  [POL[k]['peak_w'] for k in keys],          "{:.2f}"),
           ("피부온 진폭\n℃", [POL[k]['amp_c'] for k in keys],          "{:.2f}"),
           ("과냉 시간\n분", [POL[k]['cold_min'] for k in keys],        "{:.0f}")]
-xs = np.arange(len(METRIC)); w = .32
+xs = np.arange(len(METRIC)); w = .26
 for i, (nm, vals, fmtv) in enumerate(METRIC):
     mx = max(vals) or 1
     for j, (v, c) in enumerate(zip(vals, COLS)):
-        bx.bar(i + (j - .5) * w, v / mx, width=w * .86, color=c, zorder=3)
-        bx.text(i + (j - .5) * w, v / mx + .028, fmtv.format(v), ha='center',
-                fontsize=9, weight='bold', color=INK)
+        bx.bar(i + (j - 1) * w, v / mx, width=w * .86, color=c, zorder=3)
+        bx.text(i + (j - 1) * w, v / mx + .03, fmtv.format(v), ha='center',
+                fontsize=8.4, weight='bold', color=INK)
 bx.set_xticks(xs); bx.set_xticklabels([m[0] for m in METRIC], fontsize=8.8)
 bx.set_yticks([]); bx.set_ylim(0, 1.16)
 for sp in ('top', 'right', 'left'): bx.spines[sp].set_visible(False)

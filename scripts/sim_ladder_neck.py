@@ -99,6 +99,21 @@ print(f"냉각 없이 실외 11분 목 피부온 {base_out:.2f} ℃ → 불쾌 {
 def mk_manual(u):
     return lambda t, tsk, s: u if IN_PRE <= t < IN_PRE + OUT_MIN else 0.0
 
+def mk_env(k):
+    """경쟁사 SMART · Auto 모드의 거친 모사 — 주변 기온으로 세기를 정한다.
+
+    Sony REON POCKET TAG 는 옷 안쪽과 기기 주변 온도를 읽어 환경에 맞춰 자동
+    조절하고, Torras Auto 모드는 '주변 온도에 따라 냉각 세기 조절'이라고만
+    공개돼 있다. 임계값도 기울기도 공개되지 않아 비례식 하나로 세웠다.
+    피부는 보지 않는다 — 이것이 반응형과의 차이다. 제조사 알고리즘이 아니라
+    공개 설명에서 세운 우리 추정이다.
+    """
+    T0 = 28.0                               # 작동 시작 기온 — 가정
+    def f(t, tsk, s):
+        ta = T_OUT if env(t) == "out" else T_IN
+        return float(np.clip(k * (ta - T0), 0, 1))
+    return f
+
 def mk_react(c):
     def f(t, tsk, s):
         if tsk > c + 0.3: s["on"] = True
@@ -119,17 +134,23 @@ target = T_SET
 print(f"비교 기준 — 평균 목 피부온 {target:.2f} ℃ (냉각 없이 실외 11분 뒤 {base_out:.2f} ℃ 에서 1.4 ℃ 아래)\n")
 M = tune(mk_manual, 0.0, 1.0, "① 수동 정출력")
 R = tune(mk_react, base_out - 2.6, base_out + 0.1, "② 자동 반응형", up=False)
+E = tune(mk_env, 0.0, 0.5, "③ 환경 반응형 (경쟁사 추정)")
 
 print(f"\n=== 동일 쾌적(평균 목 피부온 {target:.2f} ℃) · 통근 1회 {TOTAL}분 ===")
 print(f"{'제어':<22}{'에너지':>10}{'피크':>9}{'평균':>9}{'최저':>8}{'진폭':>8}{'충전당':>9}{'더움':>7}{'과냉':>7}")
-LAB = [("① 수동 정출력 (사람이 켬)", M), ("② 자동 반응형 (임계값 ± 0.3 ℃)", R)]
+LAB = [("① 수동 정출력 (사람이 켬)", M),
+       ("② 자동 반응형 (피부온 임계값 ± 0.3 ℃)", R),
+       ("③ 환경 반응형 (경쟁사 SMART 추정)", E)]
 for lab, r in LAB:
     amp = r['tsk'].max() - r['tsk'].min()
     print(f"{lab:<22}{r['energy']*1000:>8.1f}mWh{r['peak']:>7.2f}W{r['mean_tsk']:>7.2f}℃"
           f"{r['min_tsk']:>7.2f}℃{amp:>7.2f}℃{r['commutes']:>7.1f}회{r['disc']:>5}분{r['cold']:>6}분")
 dE = R['energy'] - M['energy']; dP = R['peak'] - M['peak']
-print(f"\n자동화 ①→②  에너지 {dE*1000:+.1f} mWh ({100*dE/M['energy']:+.1f} %) · "
-      f"피크 {dP:+.2f} W ({100*dP/M['peak']:+.0f} %) · 과냉 {M['cold']}분 → {R['cold']}분")
+print(f"\n①→② 피부온 반응  에너지 {100*dE/M['energy']:+.1f} % · 피크 {100*dP/M['peak']:+.0f} % · 과냉 {M['cold']}→{R['cold']}분")
+print(f"①→③ 환경 반응    에너지 {100*(E['energy']-M['energy'])/M['energy']:+.1f} % · "
+      f"피크 {100*(E['peak']-M['peak'])/M['peak']:+.0f} % · 과냉 {M['cold']}→{E['cold']}분")
+print("\n주 — ③은 제조사 알고리즘이 아니라 공개 설명(‘주변 온도에 따라 자동 조절’)에서 세운 거친 추정이다.")
+print("     통근 한 번은 실외 기온이 하나뿐이라 ③은 ①과 거의 같아진다 — 차이는 날씨가 바뀔 때 드러난다.")
 
 root = os.path.join(os.path.dirname(__file__), '..')
 json.dump(dict(conditions=dict(ta_in=T_IN, ta_out=T_OUT, rh_in=RH_IN, rh_out=RH_OUT,
@@ -148,7 +169,9 @@ json.dump(dict(conditions=dict(ta_in=T_IN, ta_out=T_OUT, rh_in=RH_IN, rh_out=RH_
                                    u=[round(float(x),3) for x in r['u']],
                                    w=[round(float(x),4) for x in r['w']]) for lab, r in LAB},
                savings=dict(energy_pct=round(100*dE/M['energy'],1),
-                            peak_pct=round(100*dP/M['peak'],1)),
-               note="넥밴드 · 전도+대류 · 수동과 반응형을 같은 평균 목 피부온으로 맞춘 뒤 비교 · h_c 와 송풍기 전력은 가정"),
+                            peak_pct=round(100*dP/M['peak'],1),
+                            env_energy_pct=round(100*(E['energy']-M['energy'])/M['energy'],1),
+                            env_peak_pct=round(100*(E['peak']-M['peak'])/M['peak'],1)),
+               note="넥밴드 · 전도+대류 · 세 정책을 같은 평균 목 피부온으로 맞춘 뒤 비교 · h_c 와 송풍기 전력은 가정 · ③은 경쟁사 공개 설명에서 세운 추정이며 제조사 알고리즘 아님"),
           open(os.path.join(root, 'results', 'ladder_neck.json'), 'w'), ensure_ascii=False, indent=1)
 print("\n저장: results/ladder_neck.json")
