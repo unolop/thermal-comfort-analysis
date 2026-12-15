@@ -92,49 +92,44 @@ T_FLOOR = base_out - 2.2    # 과냉 바닥
 T_SET = base_out - 1.4
 print(f"냉각 없이 실외 11분 목 피부온 {base_out:.2f} ℃ → 불쾌 {DISC:.2f} · 목표 {T_SET:.2f} · 과냉 바닥 {T_FLOOR:.2f}\n")
 
-PRE, COAST = 3, 2
-FF, KP = 0.45, 0.9
-KP_PRE, U_PRE_MAX = 0.5, 0.5
+# ── 제어 정책 두 가지 ────────────────────────────────────────
+# 비교 기준은 '같은 평균 목 피부온'. 수동을 먼저 목표 피부온에 맞추고,
+# 반응형을 거기에 맞춘 뒤 전력·피크·과냉을 비교한다.
 
-def predictive(t, tsk, s):
-    a, b = IN_PRE, IN_PRE + OUT_MIN
-    if not (a - PRE <= t < b - COAST): return 0.0
-    if tsk < T_FLOOR: return 0.0
-    if t < a: return float(np.clip(KP_PRE * (tsk - T_FLOOR), 0, U_PRE_MAX))
-    return float(np.clip(FF + KP * (tsk - T_SET), 0, 1))
+def mk_manual(u):
+    return lambda t, tsk, s: u if IN_PRE <= t < IN_PRE + OUT_MIN else 0.0
 
-P = run(predictive); target = P['mean_tsk']
-print(f"기준(예측형) 평균 목 피부온 {target:.3f} ℃ — 이 값에 맞춰 나머지 두 정책을 보정\n")
-
-def tune(make, lo, hi, name, up=True):
-    for _ in range(14):
-        mid = (lo + hi) / 2; r = run(make(mid))
-        if (r['mean_tsk'] > target) == up: lo = mid
-        else: hi = mid
-    r = run(make((lo + hi) / 2)); r['param'] = (lo + hi) / 2
-    print(f"  {name} 보정: param={r['param']:.3f} · 평균 {r['mean_tsk']:.3f} ℃")
-    return r
-
-mk_manual = lambda u: (lambda t, tsk, s: u if IN_PRE <= t < IN_PRE + OUT_MIN else 0.0)
-M = tune(mk_manual, 0.0, 1.0, "수동 정출력")
 def mk_react(c):
     def f(t, tsk, s):
         if tsk > c + 0.3: s["on"] = True
         elif tsk < c - 0.3: s["on"] = False
         return 1.0 if s["on"] else 0.0
     return f
-R = tune(mk_react, base_out - 2.6, base_out + 0.1, "자동 반응형", up=False)
 
-print(f"\n=== 동일 쾌적(평균 목 피부온) 조건 · 통근 1회 {TOTAL}분 ===")
-print(f"{'제어 단계':<28}{'에너지':>10}{'피크':>9}{'평균':>9}{'최저':>8}{'충전당':>9}{'더움':>7}{'과냉':>7}")
-LAB = [("① 수동 정출력 (사람이 켬)", M), ("② 자동 반응형 (임계값)", R), ("③ 예측형 (선행+비례+조기종료)", P)]
+def tune(make, lo, hi, name, up=True):
+    for _ in range(15):
+        mid = (lo + hi) / 2; r = run(make(mid))
+        if (r['mean_tsk'] > target) == up: lo = mid
+        else: hi = mid
+    r = run(make((lo + hi) / 2)); r['param'] = (lo + hi) / 2
+    print(f"  {name}: param = {r['param']:.3f} · 평균 {r['mean_tsk']:.3f} ℃")
+    return r
+
+target = T_SET
+print(f"비교 기준 — 평균 목 피부온 {target:.2f} ℃ (냉각 없이 실외 11분 뒤 {base_out:.2f} ℃ 에서 1.4 ℃ 아래)\n")
+M = tune(mk_manual, 0.0, 1.0, "① 수동 정출력")
+R = tune(mk_react, base_out - 2.6, base_out + 0.1, "② 자동 반응형", up=False)
+
+print(f"\n=== 동일 쾌적(평균 목 피부온 {target:.2f} ℃) · 통근 1회 {TOTAL}분 ===")
+print(f"{'제어':<22}{'에너지':>10}{'피크':>9}{'평균':>9}{'최저':>8}{'진폭':>8}{'충전당':>9}{'더움':>7}{'과냉':>7}")
+LAB = [("① 수동 정출력 (사람이 켬)", M), ("② 자동 반응형 (임계값 ± 0.3 ℃)", R)]
 for lab, r in LAB:
-    print(f"{lab:<28}{r['energy']:>8.3f}Wh{r['peak']:>7.2f}W{r['mean_tsk']:>7.2f}℃"
-          f"{r['min_tsk']:>7.2f}℃{r['commutes']:>7.1f}회{r['disc']:>5}분{r['cold']:>6}분")
-aut = M['energy'] - R['energy']; pred = R['energy'] - P['energy']; tot = M['energy'] - P['energy']
-print(f"\n자동화 몫 ①→②  {aut*1000:6.1f} mWh ({100*aut/M['energy']:+.1f}%)")
-print(f"예측 몫   ②→③  {pred*1000:6.1f} mWh ({100*pred/M['energy']:+.1f}%)")
-print(f"합계      ①→③  {tot*1000:6.1f} mWh ({100*tot/M['energy']:+.1f}%) · 피크 {100*(P['peak']-M['peak'])/M['peak']:+.0f}%")
+    amp = r['tsk'].max() - r['tsk'].min()
+    print(f"{lab:<22}{r['energy']*1000:>8.1f}mWh{r['peak']:>7.2f}W{r['mean_tsk']:>7.2f}℃"
+          f"{r['min_tsk']:>7.2f}℃{amp:>7.2f}℃{r['commutes']:>7.1f}회{r['disc']:>5}분{r['cold']:>6}분")
+dE = R['energy'] - M['energy']; dP = R['peak'] - M['peak']
+print(f"\n자동화 ①→②  에너지 {dE*1000:+.1f} mWh ({100*dE/M['energy']:+.1f} %) · "
+      f"피크 {dP:+.2f} W ({100*dP/M['peak']:+.0f} %) · 과냉 {M['cold']}분 → {R['cold']}분")
 
 root = os.path.join(os.path.dirname(__file__), '..')
 json.dump(dict(conditions=dict(ta_in=T_IN, ta_out=T_OUT, rh_in=RH_IN, rh_out=RH_OUT,
@@ -143,15 +138,17 @@ json.dump(dict(conditions=dict(ta_in=T_IN, ta_out=T_OUT, rh_in=RH_IN, rh_out=RH_
                                fan_w=FAN_W, va_max=VA_MAX, clo=CLO,
                                disc=round(DISC,2), t_set=round(T_SET,2), t_floor=round(T_FLOOR,2)),
                baseline_out_tsk=round(float(base_out),2),
+               target_mean_tsk=round(float(target),2),
                policies={lab: dict(energy_wh=round(r['energy'],4), peak_w=round(r['peak'],3),
                                    mean_tsk=round(r['mean_tsk'],2), min_tsk=round(r['min_tsk'],2),
+                                   amp_c=round(float(r['tsk'].max()-r['tsk'].min()),2),
+                                   param=round(r['param'],3),
                                    commutes=round(r['commutes'],1), disc_min=r['disc'], cold_min=r['cold'],
                                    tsk=[round(float(x),3) for x in r['tsk']],
                                    u=[round(float(x),3) for x in r['u']],
                                    w=[round(float(x),4) for x in r['w']]) for lab, r in LAB},
-               savings=dict(automation_pct=round(100*aut/M['energy'],1),
-                            prediction_pct=round(100*pred/M['energy'],1),
-                            total_pct=round(100*tot/M['energy'],1)),
-               note="넥밴드 · 전도+대류 · 동일 평균 목 피부온 보정 · h_c 와 송풍기 전력은 가정"),
+               savings=dict(energy_pct=round(100*dE/M['energy'],1),
+                            peak_pct=round(100*dP/M['peak'],1)),
+               note="넥밴드 · 전도+대류 · 수동과 반응형을 같은 평균 목 피부온으로 맞춘 뒤 비교 · h_c 와 송풍기 전력은 가정"),
           open(os.path.join(root, 'results', 'ladder_neck.json'), 'w'), ensure_ascii=False, indent=1)
 print("\n저장: results/ladder_neck.json")

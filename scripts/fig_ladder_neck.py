@@ -24,8 +24,8 @@ keys = list(POL.keys())
 
 INK, GY, GRID, SURF = '#1A1A1A', '#5A6068', '#E3E0DA', '#FFFFFF'
 WARM, COOL, NEUT = '#C05A02', '#3B6FB6', '#9A9284'
-COLS = [NEUT, COOL, WARM]
-SHORT = ["① 수동 정출력", "② 자동 반응형", "③ 비례 제어"]
+COLS = [NEUT, COOL]
+SHORT = ["① 수동 정출력", "② 자동 반응형"]
 
 a, b = C['in_pre'], C['in_pre'] + C['out']
 n = a + C['out'] + C['in_post']
@@ -52,9 +52,9 @@ ax.text(n - .2, C['t_floor'] + .07, f"과냉 바닥 {C['t_floor']:.1f} ℃", ha=
 for k, c, lab in zip(keys, COLS, SHORT):
     ax.plot(t, POL[k]['tsk'], color=c, lw=2.4, zorder=4, label=lab)
 ax.set_ylabel("목 피부온 (℃)", fontsize=10, color=INK)
-ax.set_title("통근 25분 — 같은 평균 목 피부온으로 맞춘 뒤 세 제어를 비교",
+ax.set_title("통근 25분 — 같은 평균 목 피부온으로 맞춘 뒤 두 제어를 비교",
              fontsize=12.5, weight='bold', color=INK, loc='left', pad=9)
-ax.legend(loc='lower left', fontsize=9, framealpha=.96, edgecolor=GRID, ncol=3)
+ax.legend(loc='lower left', fontsize=9, framealpha=.96, edgecolor=GRID, ncol=2)
 ax.grid(alpha=.5, lw=.7, color=GRID, zorder=1); ax.set_axisbelow(True)
 for sp in ('top', 'right'): ax.spines[sp].set_visible(False)
 for sp in ('left', 'bottom'): ax.spines[sp].set_color(GRID)
@@ -70,31 +70,31 @@ for sp in ('top', 'right'): dx.spines[sp].set_visible(False)
 for sp in ('left', 'bottom'): dx.spines[sp].set_color(GRID)
 dx.tick_params(colors=GY, labelsize=9)
 
-METRIC = [("에너지\nmWh", [POL[k]['energy_wh'] * 1000 for k in keys], "{:.0f}", False),
-          ("피크 전력\nW",  [POL[k]['peak_w'] for k in keys],          "{:.2f}", False),
-          ("과냉 시간\n분", [POL[k]['cold_min'] for k in keys],        "{:.0f}", False)]
-xs = np.arange(3); w = .26
-for i, (nm, vals, fmtv, _) in enumerate(METRIC):
+METRIC = [("에너지\nmWh", [POL[k]['energy_wh'] * 1000 for k in keys], "{:.0f}"),
+          ("피크 전력\nW",  [POL[k]['peak_w'] for k in keys],          "{:.2f}"),
+          ("피부온 진폭\n℃", [POL[k]['amp_c'] for k in keys],          "{:.2f}"),
+          ("과냉 시간\n분", [POL[k]['cold_min'] for k in keys],        "{:.0f}")]
+xs = np.arange(len(METRIC)); w = .32
+for i, (nm, vals, fmtv) in enumerate(METRIC):
     mx = max(vals) or 1
     for j, (v, c) in enumerate(zip(vals, COLS)):
-        bx.bar(i + (j - 1) * w, v / mx, width=w * .88, color=c, zorder=3)
-        bx.text(i + (j - 1) * w, v / mx + .028, fmtv.format(v), ha='center',
+        bx.bar(i + (j - .5) * w, v / mx, width=w * .86, color=c, zorder=3)
+        bx.text(i + (j - .5) * w, v / mx + .028, fmtv.format(v), ha='center',
                 fontsize=9, weight='bold', color=INK)
-bx.set_xticks(xs); bx.set_xticklabels([m[0] for m in METRIC], fontsize=9.4)
+bx.set_xticks(xs); bx.set_xticklabels([m[0] for m in METRIC], fontsize=8.8)
 bx.set_yticks([]); bx.set_ylim(0, 1.3)
 bx.set_title("낮을수록 좋음 — 각 지표의 최댓값으로 정규화",
              fontsize=11, weight='bold', color=INK, loc='left', pad=9)
 for sp in ('top', 'right', 'left'): bx.spines[sp].set_visible(False)
 bx.spines['bottom'].set_color(GRID); bx.tick_params(colors=GY, length=0)
-bx.text(1.0, 1.21, "비례 제어가 버는 것은 에너지가 아니라 피크와 과냉이다",
+bx.text(1.5, 1.21, "자동화는 에너지를 벌고 피크 · 안정성을 내준다 — 맞바꿈이다",
         ha='center', fontsize=9.6, weight='bold', color=WARM)
 
 s = D['savings']
 fig.text(0.008, 0.012,
          f"JOS-3 v0.5.0 · 넥밴드 접촉 {C['area_cm2']:.1f} ㎠ 전도 + 송풍 최대 {C['va_max']} m/s · 현실적 착의 · "
-         f"냉각판 {C['t_plate']:.0f} ℃ · COP {C['cop']} · 세 정책을 같은 평균 목 피부온으로 맞춘 뒤 비교\n"
-         f"에너지 ①→② {s['automation_pct']:+.1f} % · ②→③ {s['prediction_pct']:+.1f} % · "
-         f"피크 ②→③ {100*(POL[keys[2]]['peak_w']-POL[keys[1]]['peak_w'])/POL[keys[1]]['peak_w']:+.0f} % · 선행 가동을 빼도 결과 동일(68 mWh · 0.48 W · 과냉 0분)이라 ③의 몫은 전부 비례 제어 · "
+         f"냉각판 {C['t_plate']:.0f} ℃ · COP {C['cop']} · 두 정책을 같은 평균 목 피부온으로 맞춘 뒤 비교\n"
+         f"자동화 ①→② 에너지 {s['energy_pct']:+.1f} % · 피크 {s['peak_pct']:+.0f} % · 과냉 0분 → {POL[keys[1]]['cold_min']}분 · "
          f"접촉열전달계수 {C['h_c']:.0f} W/㎡·K 와 송풍기 {C['fan_w']} W 는 가정 · 재현 scripts/sim_ladder_neck.py",
          fontsize=7.4, color=GY, va='bottom')
 fig.tight_layout(rect=[0, 0.062, 1, 1])
