@@ -26,17 +26,17 @@ t = np.arange(n)
 INK, GY, GRID, SURF, RD = '#1A1A1A', '#5A6068', '#E3E0DA', '#FFFFFF', '#B23A3A'
 NEUT, COOL, WARM = '#9A9284', '#3B6FB6', '#C05A02'
 COLS = [NEUT, COOL, WARM]
-SHORT = ["① 수동", "② 환경 반응형 — 기온만 (경쟁사 추정)", "③ 복합 — 기온 + 피부온"]
+SHORT = ["① 수동", "② 환경 반응형 — 기온만", "③ 복합 — 기온 + 피부온"]
 LS = ["-", (0, (5, 2.5)), "-"]
 LW = [2.0, 2.4, 2.6]
 
-BREAK = 1          # 선선 · 땡볕 — ②가 깨지는 날
+BREAK = 0          # 선선 · 흐림 — ②가 헛돌고 ③만 끄는 날
 dayname = POL[keys[0]]['days'][BREAK]['name']
 dta = POL[keys[0]]['days'][BREAK]['ta']
 
-fig = plt.figure(figsize=(10.6, 4.4), facecolor=SURF)
-gs = fig.add_gridspec(2, 2, width_ratios=[1.72, 1], height_ratios=[2.3, 1],
-                      hspace=.18, wspace=.24)
+fig = plt.figure(figsize=(14.2, 4.4), facecolor=SURF)
+gs = fig.add_gridspec(2, 2, width_ratios=[2.25, 1], height_ratios=[2.3, 1],
+                      hspace=.18, wspace=.17)
 ax = fig.add_subplot(gs[0, 0]); dx = fig.add_subplot(gs[1, 0], sharex=ax)
 bx = fig.add_subplot(gs[:, 1])
 
@@ -51,8 +51,6 @@ for i, (k, c, lab) in enumerate(zip(keys, COLS, SHORT)):
     dx.step(t, POL[k]['days'][BREAK]['u'], where='mid', ls=LS[i], color=c, lw=LW[i] - .7, zorder=4 + i)
 
 ybr = np.array(POL[keys[1]]['days'][BREAK]['tsk'])
-over = ybr > CEIL
-ax.fill_between(t, CEIL, ybr, where=over, color=RD, alpha=.16, zorder=3)
 _lo = min(min(POL[k]['days'][BREAK]['tsk']) for k in keys)
 ax.set_ylim(_lo - 0.72, max(ybr.max(), CEIL) + 0.40)
 ax.set_xlim(-.4, n - .6)
@@ -62,8 +60,11 @@ ax.grid(alpha=.5, lw=.7, color=GRID, zorder=1); ax.set_axisbelow(True)
 for sp in ('top', 'right'): ax.spines[sp].set_visible(False)
 for sp in ('left', 'bottom'): ax.spines[sp].set_color(GRID)
 ax.tick_params(colors=GY, labelsize=8.6); plt.setp(ax.get_xticklabels(), visible=False)
-ax.text(a + .25, ax.get_ylim()[1] - .12, f"실외 {C['out']}분 · {dayname} · 기온 {dta:.0f} ℃",
-        fontsize=8.6, color=GY, va='top')
+ax.text(a + .25, ax.get_ylim()[1] - .10, f"실외 {C['out']}분 · {dayname} · 기온 {dta:.0f} ℃",
+        fontsize=8.8, color=GY, va='top')
+_e = {k: POL[k]['days'][BREAK]['energy_wh'] * 1000 for k in keys}
+dx.text(n - .4, 0.92, "   ".join(f"{lab.split(' ')[0]} {_e[k]:.0f} mWh" for k, lab in zip(keys, SHORT)),
+        ha='right', fontsize=8.8, color=GY, va='top')
 
 dx.set_yticks([0, .5, 1.0]); dx.set_ylim(-.06, 1.12)
 dx.set_ylabel("Duty cycle", fontsize=10, color=INK)
@@ -80,9 +81,9 @@ xs = np.arange(len(keys))
 bx.bar(xs, tot, color=COLS, width=.56, zorder=3)
 for x, v, h in zip(xs, tot, hot):
     bx.text(x, v + 14, f"{v:.0f}", ha='center', fontsize=10.5, weight='bold', color=INK)
-    bx.text(x, v / 2, ("상한 초과\n%d분" % h) if h else "상한 초과\n0분", ha='center', va='center',
-            fontsize=9, weight='bold', color=('#FFFFFF' if h == 0 else '#FFE3E3'))
-bx.set_xticks(xs); bx.set_xticklabels(["① 수동", "② 환경\n(경쟁사)", "③ 복합"], fontsize=9)
+    bx.text(x, v / 2, "상한 초과\n%d분" % h, ha='center', va='center',
+            fontsize=9.2, weight='bold', color='#FFFFFF')
+bx.set_xticks(xs); bx.set_xticklabels(["① 수동", "② 환경", "③ 복합"], fontsize=9.4)
 bx.set_ylabel(f"{ND}일 통근 합계 전력 (mWh)", fontsize=10, color=INK)
 bx.set_ylim(0, max(tot) * 1.2)
 bx.grid(axis='y', alpha=.5, lw=.7, color=GRID, zorder=0); bx.set_axisbelow(True)

@@ -169,36 +169,69 @@ def mk_manual(u): return lambda t, tsk, ta, s: u if IN_PRE <= t < IN_PRE + OUT_M
 #    Sony TAG 는 옷 안쪽과 주변 온도를, Torras 는 '주변 온도'를 읽는다고만 공개.
 #    임계값도 기울기도 비공개라 비례식 하나로 세웠다. 우리 추정이지 제조사 것이 아니다.
 T0 = 28.0
-def mk_env(k): return lambda t, tsk, ta, s: float(np.clip(k * (ta - T0), 0, 1))
+def mk_env(k, t0=28.0): return lambda t, tsk, ta, s: float(np.clip(k * (ta - t0), 0, 1))
 
 # ③ 복합 — 기온으로 밑그림을 깔고 피부온으로 다듬는다.
 #    기온은 그날이 얼마나 더운지 알려주지만 햇빛도 걸음도 안 보인다.
 #    피부온은 그 전부가 이미 몸에 반영된 결과다. 둘을 합치면 선행과 보정이 함께 된다.
-KP_MIX, FF_MIX = 1.2, 0.030
-def mk_mix(margin):
-    """margin = 상한에서 목표를 얼마나 내릴지. 클수록 세게 켠다."""
+# 전판은 기온 항을 0.25 로 묶고 피부온 항이 주도하게 했는데, 그러면 기온이 이미
+# 알려주는 것을 피부온으로 다시 벌충하느라 ② 보다 더 쓴다. 기온은 그날이 얼마나
+# 더운지에 대해 공짜로 얻는 정보다 — 버릴 이유가 없다.
+# 그래서 ② 의 식을 그대로 깔고, 피부온으로 가감만 한다. 이 보정 항은 음수가 될 수
+# 있다 — 피부가 목표보다 차가우면 기온이 시키는 것보다 덜 켠다. 거기서 전력을 번다.
+KP_MIX = 0.9
+def mk_mix(margin, k_env=None):
+    """margin = 상한에서 목표를 얼마나 내릴지. k_env 는 ② 가 찾은 기온 기울기."""
     tgt = CEIL - margin
     def f(t, tsk, ta, s):
         if tsk <= FLOOR: return 0.0
-        return float(np.clip(np.clip(FF_MIX * (ta - T0), 0, 0.25) + KP_MIX * (tsk - tgt), 0, 1))
+        base = k_env[0] * (ta - k_env[1])        # ② 와 같은 밑그림
+        trim = KP_MIX * (tsk - tgt)              # 피부온이 더하거나 빼는 보정
+        return float(np.clip(base + trim, 0, 1))
     return f
 
-HOT = DAYS[-1]
-def tune(make, lo, hi, name):
-    """가장 더운 날에 쾌적 상한을 지키는 최소 설정을 한 번만 찾는다."""
-    for _ in range(16):
+def worst(pol):
+    """7일 중 가장 높이 올라간 피부온과 총 에너지."""
+    per = [run_day(pol, d) for d in DAYS]
+    return max(r['mx'] for r in per), sum(r['energy'] for r in per)
+
+def tune(make, lo, hi, name, quiet=False):
+    """7일 전부에서 상한을 지키는 최소 설정. 한 날이 아니라 모든 날이 기준이다."""
+    for _ in range(14):
         mid = (lo + hi) / 2
-        if run_day(make(mid), HOT)['mx'] <= CEIL + 1e-6: hi = mid
+        if worst(make(mid))[0] <= CEIL + 1e-6: hi = mid
         else: lo = mid
-    print(f"  {name}: param = {hi:.3f}  (가장 더운 날 최고 {run_day(make(hi), HOT)['mx']:.2f} ℃)")
+    mx, e = worst(make(hi))
+    if not quiet:
+        bad = "" if mx <= CEIL + 1e-6 else "  ← 어떤 설정으로도 상한 못 지킴"
+        print(f"  {name}: param = {hi:.3f} · 7일 최고 {mx:.2f} ℃{bad}")
     return make(hi), hi
 
-print(f"쾌적 범위 {FLOOR}~{CEIL} ℃ · 설정은 최악의 날({HOT[0]}, {HOT[1]:.0f} ℃)에 한 번만 맞추고 7일에 그대로 적용\n")
+def tune_env():
+    """② 는 기울기와 작동 시작 기온을 함께 — T0 을 우리가 못 박으면 불공정하다."""
+    best = None
+    for t0 in (18.0, 20.0, 22.0, 24.0, 26.0, 28.0):
+        pol, k = tune(lambda kk: mk_env(kk, t0), 0.0, 1.0, "", quiet=True)
+        mx, e = worst(pol)
+        ok_ = mx <= CEIL + 1e-6
+        print(f"    T0={t0:.0f} ℃ · 기울기 {k:.3f} · 7일 최고 {mx:.2f} ℃ · {e*1000:6.1f} mWh"
+              f"{'' if ok_ else '  ← 상한 초과'}")
+        if ok_ and (best is None or e < best[2]): best = (pol, (k, t0), e)
+    if best is None:
+        print("    → 어떤 (기울기, T0) 조합으로도 7일 상한을 못 지킨다. 기온만으로는 불가능하다는 뜻.")
+        pol, k = tune(lambda kk: mk_env(kk, 28.0), 0.0, 1.0, "", quiet=True)
+        return pol, (k, 28.0)
+    print(f"    → 채택 기울기 {best[1][0]:.3f} · T0 {best[1][1]:.0f} ℃")
+    return best[0], best[1]
+
+print(f"쾌적 범위 {FLOOR}~{CEIL} ℃ · 설정은 7일 전부에서 상한을 지키도록 한 번만 맞추고 그대로 적용\n")
 POLS = []
 p, v = tune(mk_manual, 0.0, 1.0, "① 수동 정출력        ");  POLS.append(("① 수동 정출력", p, "없음", v))
-p, v = tune(mk_env,    0.0, 0.5, "② 환경 반응형 (경쟁사)");  POLS.append(("② 환경 반응형 (경쟁사 추정)", p, "기온", v))
-p, v = tune(mk_mix, 0.0, 2.0, "③ 복합 (제안)        ")
-POLS.append(("③ 복합 — 기온 + 피부온 (제안)", p, "기온 + 피부온", v))
+print("  ② 환경 반응형 — 기울기와 T0 을 함께 탐색")
+p, k_env = tune_env()
+POLS.append(("② 환경 반응형", p, "기온", k_env[0]))
+p, v = tune(lambda m: mk_mix(m, k_env), 0.0, 2.5, "③ 복합               ")
+POLS.append(("③ 복합 — 기온 + 피부온", p, "기온 + 피부온", v))
 
 print(f"\n=== 같은 설정으로 일곱 가지 날씨를 통근 · 1회 {TOTAL}분 ===")
 rows = {}
@@ -222,8 +255,8 @@ for lab, pol, sees, prm in POLS:
               f"{r['mx']:>7.2f}℃{r['mn']:>7.2f}℃{r['hot']:>5}분{r['cold']:>6}분")
     print(f"  {'7일 합계':<16}{tot*1000:>8.1f}mWh{'':>9}{'':>8}{'':>8}{hot:>5}분{cold:>6}분")
 
-base = rows["② 환경 반응형 (경쟁사 추정)"]['total_wh']
-mix = rows["③ 복합 — 기온 + 피부온 (제안)"]['total_wh']
+base = rows["② 환경 반응형"]['total_wh']
+mix = rows["③ 복합 — 기온 + 피부온"]['total_wh']
 man = rows["① 수동 정출력"]['total_wh']
 print(f"\n③ 복합 → ② 경쟁사 추정 대비 {100*(mix-base)/base:+.1f} % · ① 수동 대비 {100*(mix-man)/man:+.1f} %")
 print("주 — ②는 공개 설명에서 세운 우리 추정이며 제조사 알고리즘이 아니다.")
@@ -232,7 +265,7 @@ root = os.path.join(os.path.dirname(__file__), '..')
 json.dump(dict(conditions=dict(ta_in=T_IN, rh_in=RH_IN, in_pre=IN_PRE, out=OUT_MIN, in_post=IN_POST,
                                area_cm2=A_C*1e4, h_c=H_C, t_plate=T_PLATE, cop=COP, fan_w=FAN_W,
                                va_max=VA_MAX, clo=CLO, comfort_band=[FLOOR, CEIL],
-                               activity_par=ACT, tuned_on=HOT[0]),
+                               activity_par=ACT, tuned_on="7일 전부에서 상한 준수"),
                days=[dict(name=d[0], ta=d[1], sun_frac=d[2], rh=d[3], pace=d[4]) for d in DAYS],
                policies=rows,
                note="넥밴드 전도+대류 · 설정은 가장 더운 날에 한 번만 맞추고 네 날씨에 그대로 적용 · "
