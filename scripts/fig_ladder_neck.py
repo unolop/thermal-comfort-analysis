@@ -34,8 +34,8 @@ BREAK = 0          # 선선 · 흐림 — ②가 헛돌고 ③만 끄는 날
 dayname = POL[keys[0]]['days'][BREAK]['name']
 dta = POL[keys[0]]['days'][BREAK]['ta']
 
-fig = plt.figure(figsize=(14.2, 4.4), facecolor=SURF)
-gs = fig.add_gridspec(2, 2, width_ratios=[2.25, 1], height_ratios=[2.3, 1],
+fig = plt.figure(figsize=(11.0, 4.4), facecolor=SURF)
+gs = fig.add_gridspec(2, 2, width_ratios=[1.95, 1], height_ratios=[2.3, 1],
                       hspace=.18, wspace=.17)
 ax = fig.add_subplot(gs[0, 0]); dx = fig.add_subplot(gs[1, 0], sharex=ax)
 bx = fig.add_subplot(gs[:, 1])
