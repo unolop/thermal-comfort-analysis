@@ -38,13 +38,23 @@ R_TH = {}               # 환경별 유효 열저항, 첫 실행 때 채움
 def env(t):
     return "out" if IN_PRE <= t < IN_PRE + OUT_MIN else "in"
 
+# 실외 11분을 한 가지 조건으로 두면 고정 출력이 이미 최적이라 되먹임이 할 일이 없다.
+# 실제 통근은 그렇지 않다 — 그늘과 햇빛을 오가고, 신호에 서고, 언덕에서 숨이 찬다.
+# 분 단위 시나리오. SUN 은 복사온도 가산(햇빛), ACT 는 걸음 강도
+# (PAR 1.2 = 서 있음, 2.3 = 보행, 3.4 = 급보행 · 오르막).
+SUN = [0, 0, 5, 5, 5, 0, 0, 5, 5, 0, 0]
+ACT = [2.3, 2.3, 2.3, 3.4, 3.4, 1.2, 1.2, 2.3, 3.4, 2.3, 2.3]
+assert len(SUN) == OUT_MIN == len(ACT)
+
 def step(m, t, u):
     e = env(t)
     tb = T_OUT if e == "out" else T_IN
     rh = RH_OUT if e == "out" else RH_IN
-    par = 2.3 if e == "out" else 1.2
-    vb = 0.3 if e == "out" else 0.1
-    ta = np.full(17, tb); tr = np.full(17, tb); va = np.full(17, vb)
+    if e == "out":
+        i = t - IN_PRE; par = ACT[i]; sun = SUN[i]; vb = 0.3
+    else:
+        par = 1.2; sun = 0.0; vb = 0.1
+    ta = np.full(17, tb); tr = np.full(17, tb + sun); va = np.full(17, vb)
     if u > 0:
         tsk = m.Tsk[COOLED]
         r = R_TH.get(e, 0.2)
@@ -92,86 +102,141 @@ T_FLOOR = base_out - 2.2    # 과냉 바닥
 T_SET = base_out - 1.4
 print(f"냉각 없이 실외 11분 목 피부온 {base_out:.2f} ℃ → 불쾌 {DISC:.2f} · 목표 {T_SET:.2f} · 과냉 바닥 {T_FLOOR:.2f}\n")
 
-# ── 제어 정책 두 가지 ────────────────────────────────────────
-# 비교 기준은 '같은 평균 목 피부온'. 수동을 먼저 목표 피부온에 맞추고,
-# 반응형을 거기에 맞춘 뒤 전력·피크·과냉을 비교한다.
+# ── 비교 기준 ────────────────────────────────────────────────
+# 전판은 통근 한 번만 돌리고 거기에 맞춰 세 정책을 각각 최적화했다. 그러면 고정
+# 출력이 이미 최적이라 되먹임이 질 수밖에 없다 — 그 통근을 미리 다 안다고 가정한
+# 셈이기 때문이다. 사용자는 매일 다이얼을 다시 맞추지 않는다.
+#
+# 그래서 여기서는 한 번만 맞추고 여러 날에 걸쳐 평가한다.
+#   설정은 가장 더운 날에 쾌적 상한을 지키도록 한 번 정한다 (설계자가 하는 일)
+#   그 설정 그대로 선선한 날부터 무더운 날까지 돌려 총 에너지와 불쾌 시간을 본다
+# 쾌적 범위는 문헌의 중립 평균 피부온 33~35 ℃ 에서 가져왔다.
+CEIL, FLOOR = 35.0, 33.0
 
-def mk_manual(u):
-    return lambda t, tsk, s: u if IN_PRE <= t < IN_PRE + OUT_MIN else 0.0
+# 날씨 시나리오 — 이름 · 기온 ℃ · 햇빛 분수 · 습도 % · 걸음 배속
+# 기온과 햇빛을 나란히 올리면 기온 하나로 전부 설명돼 버린다. 실제로는 어긋난다 —
+# 선선해도 땡볕에 서 있으면 덥고, 무더워도 흐리면 덜하다. 서두르는 날도 있다.
+# 그 어긋남이 기온만 보는 제어가 틀리는 지점이고, 피부온이 메우는 자리다.
+DAYS = [("선선 · 흐림",     28.0, 0.0, 55.0, 1.00),
+        ("선선 · 땡볕",     28.0, 1.0, 55.0, 1.00),
+        ("보통 · 조금 흐림", 31.0, 0.3, 58.0, 1.00),
+        ("보통 · 급한 걸음", 31.0, 0.3, 58.0, 1.25),
+        ("더움 · 맑음",     33.0, 0.5, 60.0, 1.00),
+        ("무더움 · 흐림",   35.0, 0.0, 65.0, 1.00),
+        ("무더움 · 땡볕",   35.0, 0.8, 65.0, 1.00)]
 
-def mk_env(k):
-    """경쟁사 SMART · Auto 모드의 거친 모사 — 주변 기온으로 세기를 정한다.
+def scenario(day):
+    _, ta, sunfrac, rh, pace = day
+    sun = [5.0 if (i / OUT_MIN) < sunfrac else 0.0 for i in range(OUT_MIN)]
+    return ta, sun, rh, pace
 
-    Sony REON POCKET TAG 는 옷 안쪽과 기기 주변 온도를 읽어 환경에 맞춰 자동
-    조절하고, Torras Auto 모드는 '주변 온도에 따라 냉각 세기 조절'이라고만
-    공개돼 있다. 임계값도 기울기도 공개되지 않아 비례식 하나로 세웠다.
-    피부는 보지 않는다 — 이것이 반응형과의 차이다. 제조사 알고리즘이 아니라
-    공개 설명에서 세운 우리 추정이다.
-    """
-    T0 = 28.0                               # 작동 시작 기온 — 가정
-    def f(t, tsk, s):
-        ta = T_OUT if env(t) == "out" else T_IN
-        return float(np.clip(k * (ta - T0), 0, 1))
+def run_day(pol, day):
+    ta_out, sun, rh_out, pace = scenario(day)
+    m = jos3.JOS3(height=1.72, weight=68, age=25, sex='male')
+    m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = T_IN, T_IN, RH_IN, 0.1, np.array(CLO, float), 1.2
+    m.simulate(15, 60, output=False)
+    tsk, us, ws = [], [], []; st = {"on": False}; cur = m.Tsk[COOLED]
+    for t in range(TOTAL):
+        e = env(t)
+        tb = ta_out if e == "out" else T_IN
+        rh = rh_out if e == "out" else RH_IN
+        if e == "out":
+            i = t - IN_PRE; par = 1.0 + (ACT[i] - 1.0) * pace; sn = sun[i]; vb = 0.3
+        else:
+            par = 1.2; sn = 0.0; vb = 0.1
+        u = pol(t, cur, tb, st)
+        ta = np.full(17, tb); tr = np.full(17, tb + sn); va = np.full(17, vb)
+        if u > 0:
+            r = R_TH[e]
+            q = u * H_C * A_C * max(cur - T_PLATE, 0.0) + (1 - F) * (cur - tb) / r * A_SEG
+            ta[COOLED] = cur - q * r / A_SEG; tr[COOLED] = ta[COOLED]
+            va[COOLED] = vb + u * (VA_MAX - vb)
+        m.Ta, m.Tr, m.RH, m.Va, m.Icl, m.PAR = ta, tr, rh, va, np.array(CLO, float), par
+        m.simulate(1, 60, output=True)
+        cur = m.Tsk[COOLED]
+        q = u * H_C * A_C * max(cur - T_PLATE, 0.0)
+        tsk.append(cur); us.append(u); ws.append(q / COP + u * FAN_W)
+    tsk = np.array(tsk); us = np.array(us); ws = np.array(ws)
+    return dict(tsk=tsk, u=us, energy=float(ws.sum() / 60), peak=float(ws.max()),
+                hot=int((tsk > CEIL).sum()), cold=int((tsk < FLOOR).sum()),
+                mx=float(tsk.max()), mn=float(tsk.min()))
+
+# ── 세 정책 ──────────────────────────────────────────────────
+# ① 수동 — 사람이 한 번 맞춘 고정 출력. 아무것도 안 봄.
+def mk_manual(u): return lambda t, tsk, ta, s: u if IN_PRE <= t < IN_PRE + OUT_MIN else 0.0
+
+# ② 환경 반응형 — 경쟁사 SMART · Auto 모드의 거친 모사. 기온만 봄.
+#    Sony TAG 는 옷 안쪽과 주변 온도를, Torras 는 '주변 온도'를 읽는다고만 공개.
+#    임계값도 기울기도 비공개라 비례식 하나로 세웠다. 우리 추정이지 제조사 것이 아니다.
+T0 = 28.0
+def mk_env(k): return lambda t, tsk, ta, s: float(np.clip(k * (ta - T0), 0, 1))
+
+# ③ 복합 — 기온으로 밑그림을 깔고 피부온으로 다듬는다.
+#    기온은 그날이 얼마나 더운지 알려주지만 햇빛도 걸음도 안 보인다.
+#    피부온은 그 전부가 이미 몸에 반영된 결과다. 둘을 합치면 선행과 보정이 함께 된다.
+KP_MIX, FF_MIX = 1.2, 0.030
+def mk_mix(margin):
+    """margin = 상한에서 목표를 얼마나 내릴지. 클수록 세게 켠다."""
+    tgt = CEIL - margin
+    def f(t, tsk, ta, s):
+        if tsk <= FLOOR: return 0.0
+        return float(np.clip(np.clip(FF_MIX * (ta - T0), 0, 0.25) + KP_MIX * (tsk - tgt), 0, 1))
     return f
 
-def mk_react(c):
-    def f(t, tsk, s):
-        if tsk > c + 0.3: s["on"] = True
-        elif tsk < c - 0.3: s["on"] = False
-        return 1.0 if s["on"] else 0.0
-    return f
+HOT = DAYS[-1]
+def tune(make, lo, hi, name):
+    """가장 더운 날에 쾌적 상한을 지키는 최소 설정을 한 번만 찾는다."""
+    for _ in range(16):
+        mid = (lo + hi) / 2
+        if run_day(make(mid), HOT)['mx'] <= CEIL + 1e-6: hi = mid
+        else: lo = mid
+    print(f"  {name}: param = {hi:.3f}  (가장 더운 날 최고 {run_day(make(hi), HOT)['mx']:.2f} ℃)")
+    return make(hi), hi
 
-def tune(make, lo, hi, name, up=True):
-    for _ in range(15):
-        mid = (lo + hi) / 2; r = run(make(mid))
-        if (r['mean_tsk'] > target) == up: lo = mid
-        else: hi = mid
-    r = run(make((lo + hi) / 2)); r['param'] = (lo + hi) / 2
-    print(f"  {name}: param = {r['param']:.3f} · 평균 {r['mean_tsk']:.3f} ℃")
-    return r
+print(f"쾌적 범위 {FLOOR}~{CEIL} ℃ · 설정은 최악의 날({HOT[0]}, {HOT[1]:.0f} ℃)에 한 번만 맞추고 7일에 그대로 적용\n")
+POLS = []
+p, v = tune(mk_manual, 0.0, 1.0, "① 수동 정출력        ");  POLS.append(("① 수동 정출력", p, "없음", v))
+p, v = tune(mk_env,    0.0, 0.5, "② 환경 반응형 (경쟁사)");  POLS.append(("② 환경 반응형 (경쟁사 추정)", p, "기온", v))
+p, v = tune(mk_mix, 0.0, 2.0, "③ 복합 (제안)        ")
+POLS.append(("③ 복합 — 기온 + 피부온 (제안)", p, "기온 + 피부온", v))
 
-target = T_SET
-print(f"비교 기준 — 평균 목 피부온 {target:.2f} ℃ (냉각 없이 실외 11분 뒤 {base_out:.2f} ℃ 에서 1.4 ℃ 아래)\n")
-M = tune(mk_manual, 0.0, 1.0, "① 수동 정출력")
-R = tune(mk_react, base_out - 2.6, base_out + 0.1, "② 자동 반응형", up=False)
-E = tune(mk_env, 0.0, 0.5, "③ 환경 반응형 (경쟁사 추정)")
+print(f"\n=== 같은 설정으로 일곱 가지 날씨를 통근 · 1회 {TOTAL}분 ===")
+rows = {}
+for lab, pol, sees, prm in POLS:
+    per = [run_day(pol, d) for d in DAYS]
+    tot = sum(r['energy'] for r in per)
+    hot = sum(r['hot'] for r in per); cold = sum(r['cold'] for r in per)
+    rows[lab] = dict(sees=sees, param=round(prm, 3), total_wh=round(tot, 4),
+                     peak=round(max(r['peak'] for r in per), 3),
+                     hot_min=hot, cold_min=cold,
+                     days=[dict(name=d[0], ta=d[1], sun_frac=d[2], pace=d[4], energy_wh=round(r['energy'], 4),
+                                duty=round(float(np.mean(r['u'][IN_PRE:IN_PRE+OUT_MIN])), 3),
+                                mx=round(r['mx'], 2), mn=round(r['mn'], 2),
+                                hot=r['hot'], cold=r['cold'],
+                                tsk=[round(float(x), 3) for x in r['tsk']],
+                                u=[round(float(x), 3) for x in r['u']]) for d, r in zip(DAYS, per)])
+    print(f"\n{lab}   (보는 것: {sees})")
+    print(f"  {'날씨':<17}{'에너지':>10}{'평균듀티':>9}{'최고':>8}{'최저':>8}{'더움':>7}{'과냉':>7}")
+    for d, r in zip(DAYS, per):
+        print(f"  {d[0]:<17}{r['energy']*1000:>8.1f}mWh{np.mean(r['u'][IN_PRE:IN_PRE+OUT_MIN]):>9.2f}"
+              f"{r['mx']:>7.2f}℃{r['mn']:>7.2f}℃{r['hot']:>5}분{r['cold']:>6}분")
+    print(f"  {'7일 합계':<16}{tot*1000:>8.1f}mWh{'':>9}{'':>8}{'':>8}{hot:>5}분{cold:>6}분")
 
-print(f"\n=== 동일 쾌적(평균 목 피부온 {target:.2f} ℃) · 통근 1회 {TOTAL}분 ===")
-print(f"{'제어':<22}{'에너지':>10}{'피크':>9}{'평균':>9}{'최저':>8}{'진폭':>8}{'충전당':>9}{'더움':>7}{'과냉':>7}")
-LAB = [("① 수동 정출력 (사람이 켬)", M),
-       ("② 자동 반응형 (피부온 임계값 ± 0.3 ℃)", R),
-       ("③ 환경 반응형 (경쟁사 SMART 추정)", E)]
-for lab, r in LAB:
-    amp = r['tsk'].max() - r['tsk'].min()
-    print(f"{lab:<22}{r['energy']*1000:>8.1f}mWh{r['peak']:>7.2f}W{r['mean_tsk']:>7.2f}℃"
-          f"{r['min_tsk']:>7.2f}℃{amp:>7.2f}℃{r['commutes']:>7.1f}회{r['disc']:>5}분{r['cold']:>6}분")
-dE = R['energy'] - M['energy']; dP = R['peak'] - M['peak']
-print(f"\n①→② 피부온 반응  에너지 {100*dE/M['energy']:+.1f} % · 피크 {100*dP/M['peak']:+.0f} % · 과냉 {M['cold']}→{R['cold']}분")
-print(f"①→③ 환경 반응    에너지 {100*(E['energy']-M['energy'])/M['energy']:+.1f} % · "
-      f"피크 {100*(E['peak']-M['peak'])/M['peak']:+.0f} % · 과냉 {M['cold']}→{E['cold']}분")
-print("\n주 — ③은 제조사 알고리즘이 아니라 공개 설명(‘주변 온도에 따라 자동 조절’)에서 세운 거친 추정이다.")
-print("     통근 한 번은 실외 기온이 하나뿐이라 ③은 ①과 거의 같아진다 — 차이는 날씨가 바뀔 때 드러난다.")
+base = rows["② 환경 반응형 (경쟁사 추정)"]['total_wh']
+mix = rows["③ 복합 — 기온 + 피부온 (제안)"]['total_wh']
+man = rows["① 수동 정출력"]['total_wh']
+print(f"\n③ 복합 → ② 경쟁사 추정 대비 {100*(mix-base)/base:+.1f} % · ① 수동 대비 {100*(mix-man)/man:+.1f} %")
+print("주 — ②는 공개 설명에서 세운 우리 추정이며 제조사 알고리즘이 아니다.")
 
 root = os.path.join(os.path.dirname(__file__), '..')
-json.dump(dict(conditions=dict(ta_in=T_IN, ta_out=T_OUT, rh_in=RH_IN, rh_out=RH_OUT,
-                               in_pre=IN_PRE, out=OUT_MIN, in_post=IN_POST,
-                               area_cm2=A_C*1e4, h_c=H_C, t_plate=T_PLATE, cop=COP,
-                               fan_w=FAN_W, va_max=VA_MAX, clo=CLO,
-                               disc=round(DISC,2), t_set=round(T_SET,2), t_floor=round(T_FLOOR,2)),
-               baseline_out_tsk=round(float(base_out),2),
-               target_mean_tsk=round(float(target),2),
-               policies={lab: dict(energy_wh=round(r['energy'],4), peak_w=round(r['peak'],3),
-                                   mean_tsk=round(r['mean_tsk'],2), min_tsk=round(r['min_tsk'],2),
-                                   amp_c=round(float(r['tsk'].max()-r['tsk'].min()),2),
-                                   param=round(r['param'],3),
-                                   commutes=round(r['commutes'],1), disc_min=r['disc'], cold_min=r['cold'],
-                                   tsk=[round(float(x),3) for x in r['tsk']],
-                                   u=[round(float(x),3) for x in r['u']],
-                                   w=[round(float(x),4) for x in r['w']]) for lab, r in LAB},
-               savings=dict(energy_pct=round(100*dE/M['energy'],1),
-                            peak_pct=round(100*dP/M['peak'],1),
-                            env_energy_pct=round(100*(E['energy']-M['energy'])/M['energy'],1),
-                            env_peak_pct=round(100*(E['peak']-M['peak'])/M['peak'],1)),
-               note="넥밴드 · 전도+대류 · 세 정책을 같은 평균 목 피부온으로 맞춘 뒤 비교 · h_c 와 송풍기 전력은 가정 · ③은 경쟁사 공개 설명에서 세운 추정이며 제조사 알고리즘 아님"),
+json.dump(dict(conditions=dict(ta_in=T_IN, rh_in=RH_IN, in_pre=IN_PRE, out=OUT_MIN, in_post=IN_POST,
+                               area_cm2=A_C*1e4, h_c=H_C, t_plate=T_PLATE, cop=COP, fan_w=FAN_W,
+                               va_max=VA_MAX, clo=CLO, comfort_band=[FLOOR, CEIL],
+                               activity_par=ACT, tuned_on=HOT[0]),
+               days=[dict(name=d[0], ta=d[1], sun_frac=d[2], rh=d[3], pace=d[4]) for d in DAYS],
+               policies=rows,
+               note="넥밴드 전도+대류 · 설정은 가장 더운 날에 한 번만 맞추고 네 날씨에 그대로 적용 · "
+                    "h_c 와 송풍기 전력은 가정 · ②는 경쟁사 공개 설명에서 세운 추정이며 제조사 알고리즘 아님 · "
+                    "날씨 시나리오는 기온과 햇빛·걸음이 어긋나는 날을 포함하도록 우리가 구성한 것"),
           open(os.path.join(root, 'results', 'ladder_neck.json'), 'w'), ensure_ascii=False, indent=1)
 print("\n저장: results/ladder_neck.json")
