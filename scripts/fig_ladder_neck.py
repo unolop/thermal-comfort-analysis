@@ -60,10 +60,13 @@ ax.grid(alpha=.5, lw=.7, color=GRID, zorder=1); ax.set_axisbelow(True)
 for sp in ('top', 'right'): ax.spines[sp].set_visible(False)
 for sp in ('left', 'bottom'): ax.spines[sp].set_color(GRID)
 ax.tick_params(colors=GY, labelsize=8.6); plt.setp(ax.get_xticklabels(), visible=False)
-ax.text(a + .25, ax.get_ylim()[1] - .10, f"실외 {C['out']}분 · {dayname} · 기온 {dta:.0f} ℃",
+ND_ = len(POL[keys[0]]['days'])
+ax.text(a + .25, ax.get_ylim()[1] - .10,
+        f"{ND_}일 중 하루 — {dayname} · 기온 {dta:.0f} ℃ · 실외 {C['out']}분",
         fontsize=8.8, color=GY, va='top')
 _e = {k: POL[k]['days'][BREAK]['energy_wh'] * 1000 for k in keys}
-dx.text(n - .4, 0.92, "   ".join(f"{lab.split(' ')[0]} {_e[k]:.0f} mWh" for k, lab in zip(keys, SHORT)),
+dx.text(n - .4, 1.02, "이 날 1회   " + "   ".join(f"{lab.split(' ')[0]} {_e[k]:.0f} mWh"
+                                                for k, lab in zip(keys, SHORT)),
         ha='right', fontsize=8.8, color=GY, va='top')
 
 dx.set_yticks([0, .5, 1.0]); dx.set_ylim(-.06, 1.12)
@@ -84,7 +87,7 @@ for x, v, h in zip(xs, tot, hot):
     bx.text(x, v / 2, "상한 초과\n%d분" % h, ha='center', va='center',
             fontsize=9.2, weight='bold', color='#FFFFFF')
 bx.set_xticks(xs); bx.set_xticklabels(["① 수동", "② 환경", "③ 복합"], fontsize=9.4)
-bx.set_ylabel(f"{ND}일 통근 합계 전력 (mWh)", fontsize=10, color=INK)
+bx.set_ylabel(f"{ND}일 합계 전력 (mWh)", fontsize=10, color=INK)
 bx.set_ylim(0, max(tot) * 1.2)
 bx.grid(axis='y', alpha=.5, lw=.7, color=GRID, zorder=0); bx.set_axisbelow(True)
 for sp in ('top', 'right'): bx.spines[sp].set_visible(False)
